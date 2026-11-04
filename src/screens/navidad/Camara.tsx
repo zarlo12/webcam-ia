@@ -77,7 +77,9 @@ const Camara = ({ diseno, onCapturar, onAtras }: CamaraProps) => {
       titulo={foto ? "¿Quedó bien?" : contando ? "¡Sonrían!" : "Júntense para la foto"}
       subtitulo={
         foto
-          ? `Así quedarán en la escena ${nombre}`
+          ? nombre
+            ? `Así quedarán en la escena ${nombre}`
+            : "Así quedarán en su postal"
           : "Caben todos los que quieran. Miren a la cámara y no se tapen entre ustedes."
       }
       sinNieve

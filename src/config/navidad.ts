@@ -29,28 +29,29 @@ export interface Diseno {
 export const DISENOS: Diseno[] = [
   {
     id: 1,
-    nombre: "Gala Dorada",
-    descripcion: "Una cortina de luces doradas entre dos árboles de gala",
+    nombre: "",
+    descripcion: "",
     vista: vista1,
     marco: marco1,
   },
   {
     id: 2,
-    nombre: "Rojo Claro",
-    descripcion: "Esferas brillantes y un árbol de luz, en el rojo de la marca",
+    nombre: "",
+    descripcion: "",
     vista: vista2,
     marco: marco2,
   },
   {
     id: 3,
-    nombre: "Invierno Mágico",
-    descripcion: "Un sendero nevado iluminado por faroles",
+    nombre: "",
+    descripcion: "",
     vista: vista3,
     marco: marco3,
   },
 ];
 
-export const getDiseno = (id: DisenoId): Diseno => DISENOS.find((d) => d.id === id) ?? DISENOS[0];
+export const getDiseno = (id: DisenoId): Diseno =>
+  DISENOS.find((d) => d.id === id) ?? DISENOS[0];
 
 /** Proporción de la postal (1080×1350). La cámara captura igual. */
 export const POSTAL_RATIO = 4 / 5;

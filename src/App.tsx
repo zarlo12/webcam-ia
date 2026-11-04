@@ -1,67 +1,55 @@
 import { useCallback, useState } from "react";
 import Swal from "sweetalert2";
-import { BotonPantallaCompleta } from "./components/ui/BotonDT";
-import Registro, { type RegistroData } from "./screens/dt/Registro";
-import Plantillas from "./screens/dt/Plantillas";
-import Camara from "./screens/dt/Camara";
-import Generando from "./screens/dt/Generando";
-import Resultado from "./screens/dt/Resultado";
-import Qr from "./screens/dt/Qr";
-import datatechService from "./services/datatechService";
-import type { PlantillaId } from "./config/datatech";
-import { vieneDelChat, volverAlChat } from "./config/enlaceChat";
+import { BotonPantallaCompleta } from "./components/navidad/Boton";
+import Registro, { type RegistroData } from "./screens/navidad/Registro";
+import Disenos from "./screens/navidad/Disenos";
+import Camara from "./screens/navidad/Camara";
+import Generando from "./screens/navidad/Generando";
+import Resultado from "./screens/navidad/Resultado";
+import Qr from "./screens/navidad/Qr";
+import navidadService from "./services/navidadService";
+import type { DisenoId } from "./config/navidad";
 
 /**
- * Claro media · DATA TECH — "15 minutos"
+ * Claro empresas · Postal navideña
  *
  * Flujo del kiosco:
  *
- *   registro → plantillas → camara → generando → resultado → qr
- *      ↑           ↓           ↓                     ↓        ↓
- *      └───────────┴───────────┘                     └────────┴──→ registro
+ *   registro → diseños → cámara → generando → resultado → qr
+ *      ↑          ↓          ↓                    ↓         ↓
+ *      └──────────┴──────────┘                    └─────────┴──→ registro
  *
- * Si se entra desde el chat (?doc=…), el registro se salta —el chat ya tiene
- * los datos del visitante— y tanto "atrás" desde plantillas como el cierre
- * devuelven al chat en vez de reiniciar aquí.
- *
- * El paso es el único estado que manda: cada pantalla recibe lo que necesita y
- * avisa qué pasó, sin conocer a las demás.
+ * El paso es el único estado que manda: cada pantalla recibe lo que necesita
+ * y avisa qué pasó, sin conocer a las demás.
  */
 
-type Paso = "registro" | "plantillas" | "camara" | "generando" | "resultado" | "qr";
+type Paso = "registro" | "disenos" | "camara" | "generando" | "resultado" | "qr";
 
 const ALERTA = {
   confirmButtonColor: "#E30613",
-  background: "#101016",
-  color: "#FFFFFF",
+  background: "#10121a",
+  color: "#fbf6ea",
 } as const;
 
-const enlazado = vieneDelChat();
-
 function App() {
-  const [paso, setPaso] = useState<Paso>(enlazado ? "plantillas" : "registro");
+  const [paso, setPaso] = useState<Paso>("registro");
   const [registro, setRegistro] = useState<RegistroData | null>(null);
-  const [plantilla, setPlantilla] = useState<PlantillaId | null>(null);
+  const [diseno, setDiseno] = useState<DisenoId | null>(null);
   const [imageUrl, setImageUrl] = useState("");
 
-  /** Enlazado: volver al chat. Autónomo: empezar de cero aquí. */
-  const terminar = useCallback(() => {
-    if (enlazado) {
-      volverAlChat();
-      return;
-    }
+  const reiniciar = useCallback(() => {
     setRegistro(null);
-    setPlantilla(null);
+    setDiseno(null);
     setImageUrl("");
     setPaso("registro");
   }, []);
 
   const generar = useCallback(
     async (foto: Blob) => {
-      if (!plantilla) return;
+      if (!diseno) return;
 
       setPaso("generando");
-      const resultado = await datatechService.generate(foto, plantilla, registro);
+      const resultado = await navidadService.generate(foto, diseno, registro);
 
       if (resultado.success && resultado.imageUrl) {
         setImageUrl(resultado.imageUrl);
@@ -69,18 +57,19 @@ function App() {
         return;
       }
 
-      // Se vuelve a la cámara: el correo y la plantilla siguen siendo válidos,
-      // así que el visitante solo repite la foto.
+      // Se vuelve a la cámara: el registro y la escena siguen siendo válidos,
+      // así que solo hay que repetir la foto.
       setPaso("camara");
       await Swal.fire({
         ...ALERTA,
-        icon: "error",
-        title: "No pudimos crear su póster",
+        icon: resultado.codigo === "SIN_PERSONAS" ? "info" : "error",
+        title:
+          resultado.codigo === "SIN_PERSONAS" ? "No vimos a nadie en la foto" : "No pudimos crear su postal",
         text: resultado.error || "Inténtelo de nuevo.",
-        confirmButtonText: "Intentar de nuevo",
+        confirmButtonText: "Tomar otra foto",
       });
     },
-    [plantilla, registro],
+    [diseno, registro],
   );
 
   return (
@@ -91,24 +80,23 @@ function App() {
         <Registro
           onSubmit={(data) => {
             setRegistro(data);
-            setPaso("plantillas");
+            setPaso("disenos");
           }}
         />
       )}
 
-      {paso === "plantillas" && (
-        <Plantillas
-          onElegir={(elegida) => {
-            setPlantilla(elegida);
+      {paso === "disenos" && (
+        <Disenos
+          onElegir={(elegido) => {
+            setDiseno(elegido);
             setPaso("camara");
           }}
-          onAtras={enlazado ? volverAlChat : () => setPaso("registro")}
-          textoAtras={enlazado ? "Volver al chat" : undefined}
+          onAtras={() => setPaso("registro")}
         />
       )}
 
-      {paso === "camara" && (
-        <Camara onCapturar={generar} onAtras={() => setPaso("plantillas")} />
+      {paso === "camara" && diseno && (
+        <Camara diseno={diseno} onCapturar={generar} onAtras={() => setPaso("disenos")} />
       )}
 
       {paso === "generando" && <Generando />}
@@ -117,17 +105,12 @@ function App() {
         <Resultado
           imageUrl={imageUrl}
           onSiguiente={() => setPaso("qr")}
-          onReiniciar={() => setPaso("plantillas")}
+          onOtraFoto={() => setPaso("camara")}
         />
       )}
 
       {paso === "qr" && (
-        <Qr
-          imageUrl={imageUrl}
-          onAtras={() => setPaso("resultado")}
-          onTerminar={terminar}
-          textoTerminar={enlazado ? "Regresar al chat" : "Terminar"}
-        />
+        <Qr imageUrl={imageUrl} onAtras={() => setPaso("resultado")} onTerminar={reiniciar} />
       )}
     </>
   );

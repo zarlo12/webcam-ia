@@ -1,13 +1,35 @@
-/* Claro media · DATA TECH — base global */
+/* Claro empresas · Postal navideña — base global */
+
+/*
+ * Fuentes con licencia OFL, empaquetadas con la app: el kiosco no depende de
+ * internet para verse bien, que en un evento es justo lo que falla.
+ */
+@font-face {
+  font-family: "Great Vibes";
+  src: url("./assets/navidad/fuentes/GreatVibes-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Montserrat";
+  src: url("./assets/navidad/fuentes/Montserrat-variable.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Playfair Display";
+  src: url("./assets/navidad/fuentes/PlayfairDisplay-variable.ttf") format("truetype");
+  font-weight: 400 900;
+  font-display: swap;
+}
 
 :root {
-  font-family: system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
+  font-family: "Montserrat", system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
   line-height: 1.4;
   font-weight: 400;
 
   color-scheme: dark;
-  color: #ffffff;
-  background-color: #000000;
+  color: #fbf6ea;
+  background-color: #07090f;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -29,7 +51,7 @@ body,
 
 body {
   margin: 0;
-  background: #000000;
+  background: #07090f;
   overflow: hidden;
   /* Kiosco táctil: sin zoom por doble toque ni menús de selección. */
   touch-action: manipulation;
@@ -44,4 +66,14 @@ button {
 input {
   -webkit-user-select: text;
   user-select: text;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }

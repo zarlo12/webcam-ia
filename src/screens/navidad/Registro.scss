@@ -1,0 +1,110 @@
+@use "../../styles/navidad" as n;
+
+.nv-registro__form {
+  @include n.vidrio;
+  position: relative;
+  width: min(100%, 31rem);
+  padding: 3.4vh 7% 3.6vh;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6vh;
+  text-align: left;
+  animation: nv-sube 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  /* Filete dorado interior, como el borde de una tarjeta de regalo. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border: 1px solid rgba(n.$oro, 0.16);
+    border-radius: 19px;
+    pointer-events: none;
+  }
+}
+
+@keyframes nv-sube {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+.nv-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6vh;
+}
+
+.nv-campo__etiqueta {
+  color: n.$oro;
+  font-size: clamp(0.62rem, 2.3vw, 0.78rem);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.nv-campo__caja {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  padding: 0 1.05em;
+  border: 1px solid rgba(n.$marfil, 0.16);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.42);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:focus-within {
+    border-color: n.$oro;
+    box-shadow: 0 0 0 3px rgba(n.$oro, 0.18);
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.95em 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: n.$marfil;
+    font: inherit;
+    font-size: clamp(0.95rem, 3.6vw, 1.18rem);
+    caret-color: n.$oro;
+
+    &::placeholder {
+      color: n.$marfil-3;
+    }
+  }
+}
+
+.nv-campo__icono {
+  flex: none;
+  display: grid;
+  width: 1.25em;
+  color: rgba(n.$oro, 0.85);
+  font-size: clamp(1rem, 3.8vw, 1.3rem);
+
+  svg {
+    width: 100%;
+    height: auto;
+  }
+}
+
+.nv-campo--error .nv-campo__caja {
+  border-color: n.$rojo-vivo;
+}
+
+/** Alto reservado: sin esto la tarjeta salta cada vez que aparece un error. */
+.nv-campo__error {
+  min-height: 1.3em;
+  color: #ff7d86;
+  font-size: clamp(0.68rem, 2.5vw, 0.82rem);
+  font-weight: 600;
+}
+
+.nv-registro__enviar {
+  width: 100%;
+  min-width: 0;
+  margin-top: 1vh;
+}

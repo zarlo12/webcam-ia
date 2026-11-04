@@ -1,0 +1,136 @@
+@use "../../styles/navidad" as n;
+
+.escena {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: n.$noche;
+  overflow: hidden;
+  font-family: n.$fuente-texto;
+  color: n.$marfil;
+}
+
+/**
+ * Ambiente: la gala dorada, desenfocada y oscurecida desde el script de assets.
+ * Respira muy despacio (escala) para que la pantalla nunca parezca congelada,
+ * que en un kiosco desatendido es lo primero que hace dudar a la gente.
+ */
+.escena__ambiente {
+  position: absolute;
+  inset: -4%;
+  background: url("../../assets/navidad/ambiente.jpg") center / cover no-repeat;
+  animation: escena-respira 18s ease-in-out infinite alternate;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 55% at 50% 42%, rgba(7, 9, 15, 0.15) 0%, rgba(7, 9, 15, 0.8) 100%),
+      linear-gradient(to bottom, rgba(7, 9, 15, 0.55), transparent 22%, transparent 70%, rgba(7, 9, 15, 0.85));
+  }
+}
+
+@keyframes escena-respira {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
+.escena__cabecera {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  display: flex;
+  justify-content: center;
+  padding: 4.2vh 6vw 0;
+}
+
+.escena__logo {
+  width: min(38vw, 15rem);
+  height: auto;
+  filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.7));
+}
+
+.escena__cuerpo {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.6vh;
+  padding: 2vh 6vw;
+  text-align: center;
+}
+
+.escena__encabezado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9vh;
+}
+
+.escena__saludo {
+  @include n.dorado;
+  margin: 0 0 -1.2vh;
+  font-family: n.$fuente-script;
+  font-size: clamp(2.6rem, 11vw, 5.2rem);
+  line-height: 1.1;
+  /* Las caligrafías suben por encima de la caja: margen para que no se corten. */
+  padding: 0.12em 0.2em 0;
+  filter: drop-shadow(0 3px 14px rgba(0, 0, 0, 0.6));
+}
+
+.escena__titulo {
+  margin: 0;
+  font-family: n.$fuente-titulo;
+  font-size: clamp(1.7rem, 6.4vw, 2.9rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-shadow: 0 2px 22px rgba(0, 0, 0, 0.85);
+
+  em {
+    @include n.dorado;
+    font-style: italic;
+  }
+}
+
+.escena__subtitulo {
+  margin: 0;
+  max-width: 32ch;
+  color: n.$marfil-2;
+  font-size: clamp(0.88rem, 3.3vw, 1.15rem);
+  line-height: 1.4;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+}
+
+/** El contenido NO crece: así titular y contenido se centran juntos. */
+.escena__contenido {
+  flex: 0 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.escena__pie {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  height: n.$pie-alto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4vw;
+  padding: 0 6vw;
+}

@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.estadoReplicate = exports.esProveedorValido = exports.obtenerProveedor = exports.proveedorActivo = void 0;
+exports.estadoReplicate = exports.esProveedorValido = exports.obtenerProveedor = exports.proveedorActivo = exports.urlDesdeReplicate = exports.clienteReplicate = void 0;
 const replicate_1 = __importDefault(require("replicate"));
 const config_1 = require("../config");
 const summit_1 = require("../config/summit");
@@ -20,6 +20,7 @@ const clienteReplicate = () => {
     replicate = new replicate_1.default({ auth: config_1.replicateConfig.apiToken });
     return replicate;
 };
+exports.clienteReplicate = clienteReplicate;
 /** Replicate devuelve la salida de varias formas según el modelo y la versión. */
 const urlDesdeReplicate = (salida) => {
     if (Array.isArray(salida)) {
@@ -36,6 +37,7 @@ const urlDesdeReplicate = (salida) => {
         return salida;
     throw new Error("Formato de salida inesperado de Replicate");
 };
+exports.urlDesdeReplicate = urlDesdeReplicate;
 const proveedorReplicate = (modelo) => ({
     nombre: "replicate",
     modelo,
@@ -51,8 +53,8 @@ const proveedorReplicate = (modelo) => ({
             google_search: false,
         };
         console.log(`[SUMMIT-${requestId}] 🤖 replicate ${modelo} · ${prompt.length} chars`);
-        const salida = await clienteReplicate().run(modelo, { input });
-        return urlDesdeReplicate(salida);
+        const salida = await (0, exports.clienteReplicate)().run(modelo, { input });
+        return (0, exports.urlDesdeReplicate)(salida);
     },
 });
 /* ------------------------------------------------------------------- fal.ai */
@@ -141,7 +143,7 @@ exports.esProveedorValido = esProveedorValido;
  * petición y no deja ninguna predicción que consultar.
  */
 const estadoReplicate = async (predictionId) => {
-    const prediction = await clienteReplicate().predictions.get(predictionId);
+    const prediction = await (0, exports.clienteReplicate)().predictions.get(predictionId);
     return {
         id: predictionId,
         status: prediction.status === "succeeded"

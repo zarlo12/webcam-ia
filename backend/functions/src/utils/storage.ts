@@ -11,11 +11,16 @@ const bucket = admin.storage().bucket(firebaseConfig.bucketName);
 
 /**
  * Upload buffer to Firebase Storage
+ *
+ * `contentType` es opcional y por defecto JPEG, que es lo que suben todas las
+ * campañas anteriores; la navideña lo usa para guardar el recorte en PNG, que
+ * necesita la transparencia.
  */
 export const uploadToStorage = async (
   buffer: Buffer,
   folder: string = firebaseConfig.folder,
-  filename?: string
+  filename?: string,
+  contentType: string = "image/jpeg"
 ): Promise<string> => {
   const finalFilename = filename || generateFileName("generated", "jpg");
   const filepath = `${folder}/${finalFilename}`;
@@ -24,7 +29,7 @@ export const uploadToStorage = async (
 
   await file.save(buffer, {
     metadata: {
-      contentType: "image/jpeg",
+      contentType,
       metadata: {
         uploadedAt: new Date().toISOString(),
         source: "ai-generation",

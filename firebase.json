@@ -1,7 +1,7 @@
 {
-  "//": "Solo Hosting. Las Cloud Functions se despliegan con backend/firebase.json (ver backend/functions/deploy-datatech.sh).",
+  "//": "Solo Hosting. Las Cloud Functions se despliegan con backend/firebase.json (ver backend/functions/deploy-navidad.sh).",
   "hosting": {
-    "site": "claro-datatech",
+    "site": "claro-empresas-navidad",
     "public": "dist",
     "ignore": [
       "firebase.json",

@@ -1,8 +1,8 @@
 {
-  "name": "claro-media-datatech",
+  "name": "claro-empresas-navidad",
   "private": true,
   "version": "1.0.0",
-  "description": "Kiosco de p\u00f3sters con IA \u00b7 Claro media \u00b7 DATA TECH (15 minutos)",
+  "description": "Kiosco de postales navide\u00f1as \u00b7 Claro empresas (recorte de personas + escena fija)",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,7 +12,7 @@
     "functions:build": "cd backend/functions && npm run build",
     "functions:serve": "cd backend/functions && npm run serve",
     "functions:deploy": "cd backend/functions && npm run deploy",
-    "assets": "python3 scripts/prepare-datatech-assets.py"
+    "assets": "python3 scripts/prepare-navidad-assets.py"
   },
   "dependencies": {
     "axios": "^1.8.1",

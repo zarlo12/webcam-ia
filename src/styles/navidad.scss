@@ -1,0 +1,99 @@
+/**
+ * Tokens de la postal navideña de Claro empresas.
+ *
+ * Noche de gala: negro azulado de fondo, dorado de luces navideñas como acento,
+ * marfil para el texto y el rojo de Claro reservado a la acción principal, para
+ * que la marca esté presente sin que todo sea rojo.
+ */
+
+$noche: #07090f;
+$vidrio: rgba(12, 12, 20, 0.58);
+$vidrio-borde: rgba(232, 199, 122, 0.38);
+$marfil: #fbf6ea;
+$marfil-2: rgba(251, 246, 234, 0.74);
+$marfil-3: rgba(251, 246, 234, 0.48);
+$oro: #e8c77a;
+$oro-claro: #f6e3b0;
+$oro-oscuro: #b8893a;
+$rojo: #e30613;
+$rojo-vivo: #ff2b3a;
+
+$fuente-script: "Great Vibes", "Snell Roundhand", cursive;
+$fuente-titulo: "Playfair Display", Georgia, serif;
+$fuente-texto: "Montserrat", system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
+
+/** Franja inferior para los controles. */
+$pie-alto: 12dvh;
+
+/** Texto relleno de dorado, como una tarjeta impresa con lámina. */
+@mixin dorado {
+  background: linear-gradient(175deg, $oro-claro 10%, $oro 48%, $oro-oscuro 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@mixin vidrio {
+  background: $vidrio;
+  border: 1px solid $vidrio-borde;
+  border-radius: 26px;
+  backdrop-filter: blur(16px) saturate(1.15);
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+@mixin boton-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  border-radius: 999px;
+  font-family: $fuente-texto;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    filter 0.18s ease,
+    background 0.18s ease,
+    border-color 0.18s ease;
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+/** Acción principal: rojo Claro con un filo dorado. */
+@mixin boton-principal {
+  @include boton-base;
+  border: 1px solid rgba($oro, 0.65);
+  background: linear-gradient(180deg, $rojo-vivo 0%, $rojo 52%, #9e0510 100%);
+  color: $marfil;
+  box-shadow:
+    0 10px 30px rgba($rojo, 0.45),
+    0 0 0 4px rgba($oro, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.1);
+  }
+}
+
+@mixin boton-secundario {
+  @include boton-base;
+  border: 1px solid rgba($oro, 0.45);
+  background: rgba(0, 0, 0, 0.38);
+  color: $marfil;
+  backdrop-filter: blur(8px);
+
+  &:hover:not(:disabled) {
+    border-color: $oro;
+    background: rgba($oro, 0.12);
+  }
+}

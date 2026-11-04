@@ -11,6 +11,13 @@ setGlobalOptions({
   region: "us-central1",
 });
 
+// Claro empresas · Postal navideña
+export {
+  generateNavidadImage,
+  navidadHealthCheck,
+  listNavidadParticipantes,
+} from "./controllers/navidadController";
+
 // Claro media · DATA TECH — "15 minutos"
 export {
   generateDatatechImage,

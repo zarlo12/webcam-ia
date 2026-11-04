@@ -1,102 +1,113 @@
-# Claro media · DATA TECH — "15 minutos"
+# Claro empresas · Postal navideña
 
-Kiosco de pósters con IA. El visitante deja su correo, elige uno de los cinco
-pósters de la campaña, se toma una foto y recibe el mismo póster con su rostro
-en lugar del modelo, con un QR para descargarlo.
+Kiosco de postales navideñas. El visitante deja su nombre, celular, correo y
+empresa, elige una de tres escenas, se toma una foto —solo o con todo su
+equipo— y recibe una postal con un QR para descargarla en el celular.
 
 ```
-registro → plantillas → cámara → generando → resultado → QR
+registro → escenas → cámara → generando → postal → QR
 ```
 
-## Cómo está armado
+- Kiosco: **https://claro-empresas-navidad.web.app**
+- Panel de registros: **https://claro-empresas-navidad.web.app/panel**
 
-Las cinco plantillas son **pósters terminados**: ya traen el titular, el badge
-"15 MINUTOS" y los logos. El modelo reproduce el póster cambiando quién sale, y
-lo que devuelve se publica tal cual — no se compone ningún marco encima.
+## La regla de esta campaña: las personas no se tocan
 
-- `src/components/Pantalla/` — armazón común: fondo, logo, titular y franja de
-  controles. Las pantallas se construyen en CSS, no sobre artes con huecos.
-- `src/config/datatech.ts` — catálogo de plantillas del lado del kiosco.
-- `src/screens/dt/` — una carpeta por pantalla.
-- `src/App.tsx` — la máquina de pasos, y nada más.
+A diferencia de las campañas anteriores, aquí **no hay IA generativa sobre las
+personas**. Un modelo que "re-dibuja" la foto nunca puede garantizar que la
+cara y la ropa queden idénticas. En cambio, la postal se arma así:
 
-El registro pide **solo el correo**: sin nombre, sin cédula y sin casilla de
-tratamiento de datos.
+```
+fondo fijo  +  personas recortadas  +  marco con logo y felicitación
+```
+
+1. **Recorte** — un modelo de segmentación (BiRefNet) solo decide qué píxeles
+   son persona y cuáles fondo. Los de la persona salen tal cual entraron.
+   Funciona con varias personas a la vez y descarta a la gente que pasa por
+   detrás en el evento.
+2. **Composición** — con `sharp`, sobre una de las tres escenas fijas.
+3. **Marco** — logo arriba, "Feliz Navidad" abajo y destellos solo en la
+   franja superior y los bordes extremos, para no pintar nunca encima de una
+   cara.
+
+Tarda unos 5–6 s por postal.
+
+### Las tres escenas son fijas
+
+| | Escena | |
+|---|---|---|
+| 1 | **Gala Dorada** | cortina de luces doradas entre dos árboles de gala |
+| 2 | **Rojo Claro** | esferas brillantes y un árbol de luz, en el rojo de la marca |
+| 3 | **Invierno Mágico** | sendero nevado iluminado por faroles |
+
+Se generaron **una sola vez** y viven como archivos en el repo: todos los
+visitantes reciben siempre las mismas. Los prompts exactos están en
+[`referencias_04/fondos/PROMPTS.md`](referencias_04/fondos/PROMPTS.md), por si
+algún día hay que rehacer una.
 
 ## Assets
 
-Los de `src/assets/datatech/` y `backend/functions/assets/datatech/` **no se
-editan a mano**: se derivan de `referencias_03/` con
+Los de `src/assets/navidad/` y `backend/functions/assets/navidad/` **no se
+editan a mano**: se derivan de `referencias_04/` con
 
 ```bash
-npm run assets          # python3 scripts/prepare-datatech-assets.py
+npm run assets          # python3 scripts/prepare-navidad-assets.py
 ```
 
-El script optimiza el fondo, recorta el logo y genera cada plantilla por
-duplicado: en alta para el modelo y en miniatura para la pantalla de selección.
+El script dibuja los tres marcos y genera las vistas previas de la pantalla de
+selección **con el mismo montaje que hace el backend** sobre una foto de grupo
+de muestra: el visitante ve exactamente lo que va a recibir.
+
+### ⚠️ El logo de Claro empresas es provisional
+
+No se encontró el archivo oficial en alta. El lockup actual
+(`referencias_04/logo/claro-empresas.png`) usa el "Claro" con el destello
+**auténtico**, extraído del logo de Claro sports, y "empresas" compuesto en
+Montserrat — la tipografía oficial es la propia de Claro.
+
+Para cambiarlo por el oficial: reemplazar `claro-empresas.png` (versión a
+color, "empresas" en blanco) y `claro-empresas-blanco.png` (todo blanco, para
+la escena roja) en `referencias_04/logo/`, correr `npm run assets` y
+redesplegar functions y hosting.
 
 ## Backend
 
 Cloud Functions en el proyecto de Firebase `imagen-ia-845a3`, que hospeda
-varias activaciones a la vez. **`claro-tech-summit` está en producción con
-participantes reales**, así que todo lo de esta va con nombre propio:
+varias activaciones a la vez. **`claro-tech-summit` y `claro-datatech` están en
+producción**, así que todo lo de esta va con nombre propio:
 
 | | |
 |---|---|
-| Funciones | `generateDatatechImage`, `datatechHealthCheck`, `listDatatechParticipantes` |
-| Colección Firestore | `claro_datatech_participantes` |
-| Storage | `claro-datatech/{originales,generadas,plantillas}` |
-| Hosting | sitio `claro-datatech` |
+| Funciones | `generateNavidadImage`, `navidadHealthCheck`, `listNavidadParticipantes` |
+| Colección Firestore | `claro_empresas_navidad_participantes` |
+| Storage | `claro-empresas-navidad/{originales,recortes,postales}` |
+| Hosting | sitio `claro-empresas-navidad` |
 
-`deploy-datatech.sh` despliega por nombre a propósito: un
-`firebase deploy --only functions` sin filtro rompería el Summit.
+`deploy-navidad.sh` despliega por nombre a propósito: un
+`firebase deploy --only functions` sin filtro rompería las otras campañas.
 
-Las plantillas viajan dentro del paquete de la función y se publican solas en
-Storage la primera vez que se usan. Si cambia un arte, hay que borrar el objeto
-viejo de `claro-datatech/plantillas/` para que se vuelva a publicar.
+### Proveedor del recorte
 
-### Proveedor de generación
+Sigue a `IMAGE_PROVIDER` en el `.env` de las funciones, igual que las otras
+campañas:
 
-Se comparte con las demás campañas (`src/services/proveedores.ts`): corre sobre
-**Replicate** o sobre **fal.ai**, los dos con el mismo modelo de Google
-(nano-banana 2). Se elige con `IMAGE_PROVIDER` en el `.env` de las funciones.
+| | fal.ai (por defecto) | Replicate |
+|---|---|---|
+| Modelo | BiRefNet v2, 2048 px, bordes refinados | BiRefNet |
+| Tiempo | ~1,2 s | ~6 s |
 
-Para probar el otro sin redesplegar se manda `provider=fal` en la petición.
-
-## Enlace con el agente de chat
-
-El chat (`chatgpt-claro-media`, en Vercel) y este kiosco (Firebase Hosting) son
-dos despliegues distintos, pero comparten el proyecto de Firebase. El puente es
-el ID del documento, que viaja por la URL:
-
-```
-https://claro-datatech.web.app/?doc=<idDeFirestore>&stand=A
-```
-
-Cuando ese `doc` viene:
-
-- **no se pide el correo** — el chat ya lo tiene, así que el kiosco arranca
-  directo en la elección de póster;
-- el póster se guarda **también** en ese documento de `ClaroMediaAgenteIA`, bajo
-  el campo `fotografiaIA`, para que propuesta y foto queden en el mismo
-  expediente;
-- "atrás" y el botón final **regresan al chat** en vez de reiniciar aquí.
-
-Sin `doc`, el kiosco funciona solo, pidiendo el correo como siempre.
-
-Si el ID no corresponde a ninguna conversación (URL recortada, documento
-borrado), el póster se guarda igual en el registro propio del kiosco y se deja
-un aviso en los logs: **nunca se crea un documento huérfano** en la colección
-del chat.
+El refinado de bordes de fal quita el halo gris que deja el fondo original en
+el pelo; por eso es el principal. Para probar el otro sin redesplegar, se manda
+`provider=replicate` en la petición.
 
 ## Panel de registros
 
-`https://claro-datatech.web.app/panel` — tabla de participantes con la foto
-original y el póster, filtros y exportación a Excel y CSV.
+Tabla de participantes con la foto original y la postal, filtros, cifras y
+exportación a Excel y CSV.
 
-> ⚠️ **El panel no tiene contraseña** y muestra los correos. Para cerrarlo:
-> descomentar el bloque `PANEL_TOKEN` en
-> [`datatechController.ts`](backend/functions/src/controllers/datatechController.ts),
+> ⚠️ **El panel no tiene contraseña** y muestra nombre, celular, correo y
+> empresa. Para cerrarlo: descomentar el bloque `PANEL_TOKEN` en
+> [`navidadController.ts`](backend/functions/src/controllers/navidadController.ts),
 > poner `PANEL_TOKEN=...` en el `.env`, redesplegar y entrar con `/panel?token=...`.
 
 ## Comandos
@@ -105,36 +116,18 @@ original y el póster, filtros y exportación a Excel y CSV.
 npm install
 npm run dev                      # frontend en local
 npm run build                    # compila y empaqueta
-npm run assets                   # regenera los assets desde referencias_03/
+npm run assets                   # regenera marcos y vistas previas
 
 cd backend/functions
-npm install
-./deploy-datatech.sh             # despliega SOLO las funciones de esta activación
+./deploy-navidad.sh              # despliega SOLO las funciones de esta activación
 
-./test-datatech.sh foto.jpg 5    # prueba los endpoints contra producción
+./test-navidad.sh foto.jpg 3     # prueba los endpoints contra producción
 ```
 
 Hosting (desde la raíz del proyecto, no desde `backend/`):
 
 ```bash
 firebase deploy --only hosting
-```
-
-## Variables de entorno
-
-Frontend (`.env`) — opcional, hay un valor por defecto en el código:
-
-```
-VITE_DATATECH_FUNCTIONS_URL=https://us-central1-imagen-ia-845a3.cloudfunctions.net
-```
-
-Backend (`backend/functions/.env`):
-
-```
-IMAGE_PROVIDER=fal
-FAL_KEY=id:secreto
-REPLICATE_API_TOKEN=r8_...
-STORAGE_BUCKET=imagen-ia-845a3.firebasestorage.app
 ```
 
 ## Otras campañas en este repo
@@ -144,6 +137,7 @@ prefijado para no chocar:
 
 | Rama | Activación | Colección |
 |---|---|---|
+| `navidad-claro-empresas` | Claro empresas · Postal navideña | `claro_empresas_navidad_participantes` |
 | `proyecto-03` | Claro media · DATA TECH | `claro_datatech_participantes` |
 | `claro-tech-summit` | Claro Tech Summit 2026 | `claro_tech_summit_participantes` |
 | `feria-flores` | Feria de las Flores | `feria_colombia_participantes` |

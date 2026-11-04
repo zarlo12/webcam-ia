@@ -33,7 +33,7 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.processWebcamImage = exports.sendToVTEX = exports.healthCheck = exports.getProcessingStatus = exports.generateAIImage = exports.getCircusStatus = exports.circusHealthCheck = exports.generateCircusImage = exports.getFeriaStatus = exports.feriaHealthCheck = exports.generateFeriaImage = exports.listSummitParticipantes = exports.getSummitStatus = exports.summitHealthCheck = exports.generateSummitImage = exports.listDatatechParticipantes = exports.datatechHealthCheck = exports.generateDatatechImage = void 0;
+exports.processWebcamImage = exports.sendToVTEX = exports.healthCheck = exports.getProcessingStatus = exports.generateAIImage = exports.getCircusStatus = exports.circusHealthCheck = exports.generateCircusImage = exports.getFeriaStatus = exports.feriaHealthCheck = exports.generateFeriaImage = exports.listSummitParticipantes = exports.getSummitStatus = exports.summitHealthCheck = exports.generateSummitImage = exports.listDatatechParticipantes = exports.datatechHealthCheck = exports.generateDatatechImage = exports.listNavidadParticipantes = exports.navidadHealthCheck = exports.generateNavidadImage = void 0;
 const dotenv = __importStar(require("dotenv"));
 // Load environment variables
 dotenv.config();
@@ -43,6 +43,11 @@ const v2_1 = require("firebase-functions/v2");
     maxInstances: 10,
     region: "us-central1",
 });
+// Claro empresas · Postal navideña
+var navidadController_1 = require("./controllers/navidadController");
+Object.defineProperty(exports, "generateNavidadImage", { enumerable: true, get: function () { return navidadController_1.generateNavidadImage; } });
+Object.defineProperty(exports, "navidadHealthCheck", { enumerable: true, get: function () { return navidadController_1.navidadHealthCheck; } });
+Object.defineProperty(exports, "listNavidadParticipantes", { enumerable: true, get: function () { return navidadController_1.listNavidadParticipantes; } });
 // Claro media · DATA TECH — "15 minutos"
 var datatechController_1 = require("./controllers/datatechController");
 Object.defineProperty(exports, "generateDatatechImage", { enumerable: true, get: function () { return datatechController_1.generateDatatechImage; } });

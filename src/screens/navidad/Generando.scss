@@ -1,0 +1,72 @@
+@use "../../styles/navidad" as n;
+
+/** Una estrella dorada que late, dentro de dos anillos que giran en contra. */
+.nv-adorno {
+  position: relative;
+  width: min(44vw, 13rem);
+  aspect-ratio: 1;
+  margin: 2vh 0 3vh;
+}
+
+.nv-adorno__anillo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  animation: nv-gira 2.4s linear infinite;
+
+  &--1 {
+    border-top-color: n.$oro;
+    border-right-color: rgba(n.$oro, 0.35);
+    box-shadow: 0 0 30px rgba(n.$oro, 0.25);
+  }
+  &--2 {
+    inset: 14%;
+    border-bottom-color: n.$rojo-vivo;
+    border-left-color: rgba(n.$rojo-vivo, 0.35);
+    animation-duration: 3.2s;
+    animation-direction: reverse;
+  }
+}
+
+.nv-adorno__estrella {
+  position: absolute;
+  inset: 30%;
+  fill: n.$oro-claro;
+  filter: drop-shadow(0 0 14px rgba(n.$oro, 0.9));
+  animation: nv-late 1.6s ease-in-out infinite;
+}
+
+@keyframes nv-gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes nv-late {
+  0%,
+  100% {
+    transform: scale(0.86) rotate(0deg);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.06) rotate(45deg);
+    opacity: 1;
+  }
+}
+
+.nv-generando__mensaje {
+  margin: 0;
+  min-height: 1.5em;
+  color: n.$marfil;
+  font-size: clamp(0.95rem, 3.7vw, 1.25rem);
+  font-weight: 600;
+  animation: nv-entra 0.5s ease both;
+}
+
+@keyframes nv-entra {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}

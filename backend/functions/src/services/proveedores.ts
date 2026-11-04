@@ -34,7 +34,7 @@ const TIEMPO_LIMITE_MS = 300_000;
 
 let replicate: Replicate | null = null;
 
-const clienteReplicate = () => {
+export const clienteReplicate = () => {
   if (replicate) return replicate;
   if (!replicateConfig.apiToken) {
     throw new Error("Falta REPLICATE_API_TOKEN");
@@ -44,7 +44,7 @@ const clienteReplicate = () => {
 };
 
 /** Replicate devuelve la salida de varias formas según el modelo y la versión. */
-const urlDesdeReplicate = (salida: unknown): string => {
+export const urlDesdeReplicate = (salida: unknown): string => {
   if (Array.isArray(salida)) {
     const primera = salida[0];
     if (primera && typeof primera === "object" && "url" in (primera as any)) {

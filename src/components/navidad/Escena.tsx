@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import "./Escena.scss";
-import Nieve from "./Nieve";
 import logo from "../../assets/navidad/claro-empresas.png";
 
 interface EscenaProps {
@@ -11,24 +10,21 @@ interface EscenaProps {
   children: ReactNode;
   /** Franja inferior con los controles. */
   pie?: ReactNode;
-  /** Sin nieve: en la cámara distrae y ensucia la vista previa. */
-  sinNieve?: boolean;
   className?: string;
 }
 
 /**
  * Armazón común de todas las pantallas del kiosco navideño.
  *
- * Capas, de atrás hacia delante: el ambiente (la gala dorada desenfocada), un
- * velo que oscurece los bordes, la nieve en vivo y, encima, el contenido.
+ * Es transparente: el ambiente, la nieve, la guirnalda y las esferas viven en
+ * FondoNavideno, una capa que App monta una sola vez detrás de todo. Aquí solo
+ * va el contenido de cada pantalla, que entra con un fundido suave.
+ *
  * El titular va dentro del cuerpo, no pegado a la cabecera, para que se centre
  * junto con el contenido como un solo bloque.
  */
-const Escena = ({ saludo, titulo, subtitulo, children, pie, sinNieve, className }: EscenaProps) => (
+const Escena = ({ saludo, titulo, subtitulo, children, pie, className }: EscenaProps) => (
   <div className={`escena${className ? ` ${className}` : ""}`}>
-    <div className="escena__ambiente" aria-hidden="true" />
-    {!sinNieve && <Nieve />}
-
     <header className="escena__cabecera">
       <img className="escena__logo" src={logo} alt="Claro empresas" />
     </header>

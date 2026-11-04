@@ -83,3 +83,29 @@
   font-size: clamp(0.8rem, 3vw, 1rem);
   font-weight: 600;
 }
+
+/* Con cada número, un aro dorado se expande desde el centro. */
+.nv-camara__cuenta::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40%;
+  aspect-ratio: 1;
+  border: 3px solid rgba(232, 199, 122, 0.9);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.4);
+  animation: nv-aro 1s ease-out both;
+  box-shadow: 0 0 30px rgba(232, 199, 122, 0.6);
+}
+
+@keyframes nv-aro {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.9);
+  }
+}

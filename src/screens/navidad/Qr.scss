@@ -14,7 +14,10 @@
     0 0 0 3px rgba(n.$oro, 0.85),
     0 0 0 9px rgba(n.$oro, 0.15),
     0 24px 70px rgba(0, 0, 0, 0.7);
-  animation: nv-qr-entra 0.6s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+  /* Entra y luego respira con un halo dorado: es el último paso, que invite a escanear. */
+  animation:
+    nv-qr-entra 0.6s cubic-bezier(0.2, 0.75, 0.2, 1) both,
+    nv-qr-halo 3s ease-in-out 0.6s infinite;
 }
 
 @keyframes nv-qr-entra {
@@ -27,4 +30,43 @@
 .nv-qr__codigo {
   width: 100%;
   height: 100%;
+}
+
+/** Moño sobre el borde superior: todo fuera del área del código. */
+.nv-qr__mono {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 44%;
+  height: auto;
+  transform: translate(-50%, -66%);
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+  animation: nv-mono 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes nv-mono {
+  0%,
+  100% {
+    transform: translate(-50%, -66%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -68%) scale(1.04);
+  }
+}
+
+@keyframes nv-qr-halo {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 3px rgba(232, 199, 122, 0.85),
+      0 0 0 9px rgba(232, 199, 122, 0.15),
+      0 24px 70px rgba(0, 0, 0, 0.7);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px rgba(232, 199, 122, 1),
+      0 0 0 14px rgba(232, 199, 122, 0.22),
+      0 0 60px rgba(232, 199, 122, 0.45);
+  }
 }

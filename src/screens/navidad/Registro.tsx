@@ -3,6 +3,7 @@ import type { ChangeEvent, FormEvent, ReactNode } from "react";
 import "./Registro.scss";
 import Escena from "../../components/navidad/Escena";
 import { Boton } from "../../components/navidad/Boton";
+import { Acebo } from "../../components/navidad/Adornos";
 
 export interface RegistroData {
   nombre: string;
@@ -126,6 +127,7 @@ const Registro = ({ onSubmit }: RegistroProps) => {
       className="nv-registro"
     >
       <form className="nv-registro__form" onSubmit={enviar} noValidate>
+        <Acebo className="nv-registro__acebo" />
         {CAMPOS.map((campo, i) => (
           <label
             key={campo.clave}

@@ -33,6 +33,35 @@ $pie-alto: 12dvh;
   color: transparent;
 }
 
+/**
+ * Dorado con un reflejo que lo recorre cada pocos segundos, como la luz de un
+ * árbol pasando por una letra de lámina dorada.
+ *
+ * Dos fondos recortados al texto: el reflejo (más ancho que la caja, para
+ * poder entrar y salir por los lados) y el dorado debajo.
+ */
+@mixin dorado-brillante {
+  background:
+    linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.9) 50%, transparent 58%),
+    linear-gradient(175deg, $oro-claro 10%, $oro 48%, $oro-oscuro 92%);
+  background-size: 250% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: nv-reflejo-dorado 5.5s ease-in-out infinite;
+}
+
+@keyframes nv-reflejo-dorado {
+  0% {
+    background-position: 0% 0, 0 0;
+  }
+  55%,
+  100% {
+    background-position: 100% 0, 0 0;
+  }
+}
+
 @mixin vidrio {
   background: $vidrio;
   border: 1px solid $vidrio-borde;

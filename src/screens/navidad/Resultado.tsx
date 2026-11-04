@@ -1,6 +1,7 @@
 import "./Resultado.scss";
 import Escena from "../../components/navidad/Escena";
 import { Boton, BotonAtras } from "../../components/navidad/Boton";
+import Celebracion from "../../components/navidad/Celebracion";
 
 interface ResultadoProps {
   imageUrl: string;
@@ -30,6 +31,8 @@ const Resultado = ({ imageUrl, onSiguiente, onOtraFoto }: ResultadoProps) => (
       </>
     }
   >
+    {/* La postal sale con confeti: es el momento que la gente fotografía. */}
+    <Celebracion />
     <div className="nv-resultado__postal">
       <img src={imageUrl} alt="Su postal navideña" />
       <span className="nv-resultado__brillo" aria-hidden="true" />

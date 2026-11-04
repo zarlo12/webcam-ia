@@ -7,6 +7,26 @@
 
   &--principal {
     @include n.boton-principal;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+
+    /* Un destello cruza el botón cada pocos segundos: invita a tocarlo. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      z-index: -1;
+      background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.42) 50%, transparent 65%);
+      transform: translateX(-120%);
+      animation: nv-destello-boton 4.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    &:disabled::after {
+      animation: none;
+      opacity: 0;
+    }
   }
   &--secundario {
     @include n.boton-secundario;
@@ -30,5 +50,16 @@
 
   &:hover {
     opacity: 1;
+  }
+}
+
+@keyframes nv-destello-boton {
+  0%,
+  55% {
+    transform: translateX(-120%);
+  }
+  85%,
+  100% {
+    transform: translateX(120%);
   }
 }

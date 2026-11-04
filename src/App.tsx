@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import Swal from "sweetalert2";
 import { BotonPantallaCompleta } from "./components/navidad/Boton";
+import FondoNavideno from "./components/navidad/FondoNavideno";
 import Registro, { type RegistroData } from "./screens/navidad/Registro";
 import Disenos from "./screens/navidad/Disenos";
 import Camara from "./screens/navidad/Camara";
@@ -74,6 +75,9 @@ function App() {
 
   return (
     <>
+      {/* Detrás de todo y fuera del cambio de pasos: la nieve, las luces y la
+          guirnalda siguen su curso en vez de reiniciarse en cada pantalla. */}
+      <FondoNavideno />
       {paso !== "generando" && <BotonPantallaCompleta />}
 
       {paso === "registro" && (

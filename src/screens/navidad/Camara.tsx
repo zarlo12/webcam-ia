@@ -82,7 +82,6 @@ const Camara = ({ diseno, onCapturar, onAtras }: CamaraProps) => {
             : "Así quedarán en su postal"
           : "Caben todos los que quieran. Miren a la cámara y no se tapen entre ustedes."
       }
-      sinNieve
       className="nv-camara"
       pie={
         foto ? (

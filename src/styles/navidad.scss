@@ -1,9 +1,10 @@
 /**
  * Tokens de la postal navideña de Claro empresas.
  *
- * Noche de gala: negro azulado de fondo, dorado de luces navideñas como acento,
- * marfil para el texto y el rojo de Claro reservado a la acción principal, para
- * que la marca esté presente sin que todo sea rojo.
+ * Gala moderna: negro azulado de fondo, dorado como único acento (filetes
+ * finos, luz cálida, destellos de joyería), marfil para el texto y el rojo de
+ * Claro reservado a la acción principal, para que la marca esté presente sin
+ * que todo sea rojo. Nada de colores de feria: la Navidad se dice con luz.
  */
 
 $noche: #07090f;
@@ -18,7 +19,6 @@ $oro-oscuro: #b8893a;
 $rojo: #e30613;
 $rojo-vivo: #ff2b3a;
 
-$fuente-script: "Great Vibes", "Snell Roundhand", cursive;
 $fuente-titulo: "Playfair Display", Georgia, serif;
 $fuente-texto: "Montserrat", system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
 
@@ -124,5 +124,60 @@ $pie-alto: 12dvh;
   &:hover:not(:disabled) {
     border-color: $oro;
     background: rgba($oro, 0.12);
+  }
+}
+
+/**
+ * Escuadras doradas en las cuatro esquinas de la caja, como el filete de una
+ * invitación de gala. Pintadas con fondos: no ocupan pseudo-elementos.
+ */
+@mixin esquinas($color: $oro, $largo: 1.6rem, $grosor: 1px) {
+  background:
+    linear-gradient($color 0 0) top left / #{$largo} #{$grosor},
+    linear-gradient($color 0 0) top left / #{$grosor} #{$largo},
+    linear-gradient($color 0 0) top right / #{$largo} #{$grosor},
+    linear-gradient($color 0 0) top right / #{$grosor} #{$largo},
+    linear-gradient($color 0 0) bottom left / #{$largo} #{$grosor},
+    linear-gradient($color 0 0) bottom left / #{$grosor} #{$largo},
+    linear-gradient($color 0 0) bottom right / #{$largo} #{$grosor},
+    linear-gradient($color 0 0) bottom right / #{$grosor} #{$largo};
+  background-repeat: no-repeat;
+}
+
+/**
+ * Una luz que recorre el borde de la caja, como un reflejo que corre por un
+ * filo de oro. Va en un pseudo-elemento; la caja necesita position y su propio
+ * border-radius. El ángulo animable --nv-giro se registra en index.css.
+ *
+ * Es un degradado cónico que gira, recortado con una máscara para que solo se
+ * vea el anillo del borde.
+ */
+@mixin borde-luz($duracion: 7s, $grosor: 1.5px) {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: $grosor;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--nv-giro),
+    transparent 0deg 250deg,
+    rgba($oro, 0.5) 300deg,
+    $oro-claro 340deg,
+    #fff 352deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  filter: drop-shadow(0 0 6px rgba($oro, 0.8));
+  animation: nv-borde-luz $duracion linear infinite;
+  pointer-events: none;
+}
+
+@keyframes nv-borde-luz {
+  to {
+    --nv-giro: 360deg;
   }
 }

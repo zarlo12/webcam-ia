@@ -31,7 +31,7 @@ const Resultado = ({ imageUrl, onSiguiente, onOtraFoto }: ResultadoProps) => (
       </>
     }
   >
-    {/* La postal sale con confeti: es el momento que la gente fotografía. */}
+    {/* La postal sale con una lluvia de oro: es el momento que la gente fotografía. */}
     <Celebracion />
     <div className="nv-resultado__postal">
       <img src={imageUrl} alt="Su postal navideña" />

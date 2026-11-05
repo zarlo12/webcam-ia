@@ -314,10 +314,10 @@ def main() -> int:
 
     fuentes = OUT_FRONT / "fuentes"
     fuentes.mkdir(exist_ok=True)
-    for f in ("GreatVibes-Regular.ttf", "Montserrat[wght].ttf", "PlayfairDisplay[wght].ttf", "OFL.txt"):
+    for f in ("Montserrat[wght].ttf", "PlayfairDisplay[wght].ttf", "PlayfairDisplay-Italic[wght].ttf", "OFL.txt"):
         destino = f.replace("[wght]", "-variable")
         shutil.copyfile(SRC / "fuentes" / f, fuentes / destino)
-    log("fuentes                    Great Vibes, Montserrat, Playfair (OFL)")
+    log("fuentes                    Montserrat, Playfair e itálica (OFL)")
 
     print("\n✅ Listo\n")
     return 0

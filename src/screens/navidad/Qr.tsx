@@ -2,7 +2,6 @@ import { QRCodeSVG } from "qrcode.react";
 import "./Qr.scss";
 import Escena from "../../components/navidad/Escena";
 import { Boton, BotonAtras } from "../../components/navidad/Boton";
-import { Mono } from "../../components/navidad/Adornos";
 
 interface QrProps {
   imageUrl: string;
@@ -35,8 +34,8 @@ const Qr = ({ imageUrl, onAtras, onTerminar }: QrProps) => (
     }
   >
     <div className="nv-qr__caja">
-      {/* La postal, envuelta para regalo. El moño queda fuera del código, en el borde. */}
-      <Mono className="nv-qr__mono" />
+      {/* Escuadras doradas que respiran alrededor del código: "escanee aquí". */}
+      <span className="nv-qr__esquinas" aria-hidden="true" />
       <QRCodeSVG
         value={imageUrl}
         className="nv-qr__codigo"

@@ -32,26 +32,24 @@
   height: 100%;
 }
 
-/** Moño sobre el borde superior: todo fuera del área del código. */
-.nv-qr__mono {
+/** Escuadras por fuera de la tarjeta: nunca tocan el código. */
+.nv-qr__esquinas {
   position: absolute;
-  top: 0;
-  left: 50%;
-  width: 44%;
-  height: auto;
-  transform: translate(-50%, -66%);
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
-  animation: nv-mono 2.8s ease-in-out infinite;
+  inset: -22px;
+  @include n.esquinas(n.$oro, 2.2rem, 2px);
+  filter: drop-shadow(0 0 6px rgba(n.$oro, 0.7));
+  animation: nv-qr-esquinas 2.6s ease-in-out infinite alternate;
   pointer-events: none;
 }
 
-@keyframes nv-mono {
-  0%,
-  100% {
-    transform: translate(-50%, -66%) scale(1);
+@keyframes nv-qr-esquinas {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
   }
-  50% {
-    transform: translate(-50%, -68%) scale(1.04);
+  to {
+    transform: scale(1.035);
+    opacity: 1;
   }
 }
 

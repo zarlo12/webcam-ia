@@ -3,7 +3,6 @@ import type { ChangeEvent, FormEvent, ReactNode } from "react";
 import "./Registro.scss";
 import Escena from "../../components/navidad/Escena";
 import { Boton } from "../../components/navidad/Boton";
-import { Acebo } from "../../components/navidad/Adornos";
 
 export interface RegistroData {
   nombre: string;
@@ -42,7 +41,7 @@ const CAMPOS: Campo[] = [
   {
     clave: "nombre",
     etiqueta: "Nombre",
-    placeholder: "Su nombre y apellido",
+    placeholder: "Su nombre",
     type: "text",
     autoComplete: "name",
     maxLength: 60,
@@ -52,7 +51,7 @@ const CAMPOS: Campo[] = [
   {
     clave: "celular",
     etiqueta: "Celular",
-    placeholder: "3001234567",
+    placeholder: "",
     type: "tel",
     inputMode: "tel",
     autoComplete: "tel",
@@ -118,16 +117,11 @@ const Registro = ({ onSubmit }: RegistroProps) => {
   return (
     <Escena
       saludo="Feliz Navidad"
-      titulo={
-        <>
-          Su <em>postal</em> navideña
-        </>
-      }
-      subtitulo="Déjenos sus datos y tómese una foto con su equipo"
+      titulo=""
+      subtitulo=""
       className="nv-registro"
     >
       <form className="nv-registro__form" onSubmit={enviar} noValidate>
-        <Acebo className="nv-registro__acebo" />
         {CAMPOS.map((campo, i) => (
           <label
             key={campo.clave}

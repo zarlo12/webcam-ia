@@ -14,6 +14,11 @@
     0 0 80px rgba(n.$oro, 0.18);
   animation: nv-sale 0.8s cubic-bezier(0.2, 0.75, 0.2, 1) both;
 
+  /* Una luz recorre el canto dorado de la postal, como un marco de joyería. */
+  &::after {
+    @include n.borde-luz(6s, 2px);
+  }
+
   img {
     display: block;
     width: 100%;

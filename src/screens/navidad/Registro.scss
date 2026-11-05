@@ -20,6 +20,12 @@
     border-radius: 19px;
     pointer-events: none;
   }
+
+  /* Una luz recorre el canto dorado de la tarjeta. Encima del borde de 1px. */
+  &::after {
+    @include n.borde-luz(8s, 1.5px);
+    inset: -1px;
+  }
 }
 
 @keyframes nv-sube {
@@ -109,24 +115,3 @@
   margin-top: 1vh;
 }
 
-/** Acebo posado sobre la esquina superior derecha de la tarjeta. */
-.nv-registro__acebo {
-  position: absolute;
-  top: -4.2vh;
-  right: -3.5%;
-  width: min(26vw, 8.5rem);
-  height: auto;
-  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
-  transform-origin: 30% 60%;
-  animation: nv-acebo 4s ease-in-out infinite alternate;
-  pointer-events: none;
-}
-
-@keyframes nv-acebo {
-  from {
-    transform: rotate(-4deg);
-  }
-  to {
-    transform: rotate(4deg);
-  }
-}

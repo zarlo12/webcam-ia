@@ -3,7 +3,7 @@ import "./Escena.scss";
 import logo from "../../assets/navidad/claro-empresas.png";
 
 interface EscenaProps {
-  /** Línea en caligrafía sobre el titular ("Feliz Navidad"). */
+  /** Línea en itálica dorada sobre el titular ("Feliz Navidad"), con su filete. */
   saludo?: string;
   titulo?: ReactNode;
   subtitulo?: ReactNode;
@@ -16,8 +16,8 @@ interface EscenaProps {
 /**
  * Armazón común de todas las pantallas del kiosco navideño.
  *
- * Es transparente: el ambiente, la nieve, la guirnalda y las esferas viven en
- * FondoNavideno, una capa que App monta una sola vez detrás de todo. Aquí solo
+ * Es transparente: el ambiente, el polvo de oro, la cortina de luces y el marco
+ * viven en FondoNavideno, una capa que App monta una sola vez detrás de todo. Aquí solo
  * va el contenido de cada pantalla, que entra con un fundido suave.
  *
  * El titular va dentro del cuerpo, no pegado a la cabecera, para que se centre
@@ -32,7 +32,12 @@ const Escena = ({ saludo, titulo, subtitulo, children, pie, className }: EscenaP
     <main className="escena__cuerpo">
       {(saludo || titulo || subtitulo) && (
         <div className="escena__encabezado">
-          {saludo && <p className="escena__saludo">{saludo}</p>}
+          {saludo && (
+            <>
+              <p className="escena__saludo">{saludo}</p>
+              <span className="escena__filete" aria-hidden="true" />
+            </>
+          )}
           {titulo && <h1 className="escena__titulo">{titulo}</h1>}
           {subtitulo && <p className="escena__subtitulo">{subtitulo}</p>}
         </div>

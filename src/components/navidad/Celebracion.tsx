@@ -1,135 +1,129 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { createPortal } from "react-dom";
+import "./Celebracion.scss";
+import { prefiereQuieto, useLienzoAnimado, type Animacion } from "../../hooks/useLienzoAnimado";
+import { destello, halo } from "./dibujo";
+
+type Tipo = "lamina" | "mota" | "destello";
 
 interface Pieza {
+  tipo: Tipo;
   x: number;
   y: number;
-  vx: number;
-  vy: number;
+  cae: number;
+  deriva: number;
+  fase: number;
   giro: number;
   vgiro: number;
   tam: number;
-  color: string;
-  forma: "papel" | "estrella" | "copo";
+  rgb: string;
 }
 
-const COLORES = ["#e8c77a", "#f6e3b0", "#e30613", "#ff3344", "#ffffff", "#2fbf71"];
-const PIEZAS = 140;
-/** Tope por si alguna pieza se queda dando vueltas fuera de pantalla. */
-const DURACION_MAX_MS = 4200;
+const PIEZAS = 110;
+const DURACION_MS = 5200;
+/** Los últimos ms se desvanece todo junto, en lugar de cortarse. */
+const SALIDA_MS = 1000;
+
+const TONOS = ["246,227,176", "232,199,122", "255,244,214", "212,170,92"];
+
+const azar = (a: number, b: number) => a + Math.random() * (b - a);
+
+const tipoAlAzar = (): Tipo => {
+  const r = Math.random();
+  return r < 0.45 ? "lamina" : r < 0.8 ? "mota" : "destello";
+};
 
 /**
- * Lluvia de confeti dorado, rojo y blanco, con estrellas y copos, disparada
- * desde las dos esquinas inferiores como cañones de fiesta.
- *
- * Es de un solo uso: se lanza al montarse, cae y se desmonta sola. No captura
+ * Lluvia de oro para el momento en que aparece la postal: hojuelas de pan de
+ * oro que giran al caer y atrapan la luz, polvo dorado y algunos destellos.
+ * Solo dorados y marfil: celebración de gala, no de piñata.
+ */
+const crearLluvia = (): Animacion => {
+  let alto = 0;
+  let u = 1;
+  let piezas: Pieza[] = [];
+
+  return {
+    preparar(w, h) {
+      alto = h;
+      u = Math.min(w, h) / 100;
+      if (piezas.length) return; // al girar la pantalla, la lluvia sigue donde iba
+      piezas = Array.from({ length: PIEZAS }, () => {
+        const tipo = tipoAlAzar();
+        return {
+          tipo,
+          x: Math.random() * w,
+          // Escalonadas por encima de la pantalla: entran como lluvia, no como un bloque.
+          y: -azar(0.02, 0.6) * h,
+          cae: azar(0.0032, 0.0058) * h,
+          deriva: azar(0.2, 0.7) * (u / 8),
+          fase: azar(0, Math.PI * 2),
+          giro: azar(0, Math.PI * 2),
+          vgiro: azar(0.03, 0.09) * (Math.random() < 0.5 ? -1 : 1),
+          tam: tipo === "lamina" ? azar(0.55, 0.95) * u : tipo === "mota" ? azar(0.18, 0.4) * u : azar(1, 2.1) * u,
+          rgb: TONOS[Math.floor(Math.random() * TONOS.length)],
+        };
+      });
+    },
+
+    pintar(ctx, t, dt) {
+      const salida = Math.min(1, Math.max(0, (DURACION_MS - t) / SALIDA_MS));
+
+      for (const p of piezas) {
+        p.y += p.cae * dt;
+        p.x += Math.sin(t / 520 + p.fase) * p.deriva * dt;
+        p.giro += p.vgiro * dt;
+        if (p.y < -p.tam * 2 || p.y > alto + p.tam * 2) continue;
+
+        // Se apagan al llegar abajo, donde están los botones.
+        const alfa = salida * Math.min(1, Math.max(0, (alto * 0.97 - p.y) / (alto * 0.18)));
+        if (alfa <= 0) continue;
+
+        if (p.tipo === "lamina") {
+          // Una hojuela que voltea: se ve fina de canto y brilla de frente.
+          const cara = Math.cos(p.giro * 1.7);
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.giro);
+          ctx.scale(1, Math.max(0.12, Math.abs(cara)));
+          ctx.fillStyle = `rgba(${p.rgb},${alfa * (0.55 + 0.45 * Math.abs(cara))})`;
+          ctx.fillRect(-p.tam / 2, -p.tam * 0.85, p.tam, p.tam * 1.7);
+          ctx.restore();
+        } else if (p.tipo === "mota") {
+          halo(ctx, p.x, p.y, p.tam * 3, "255,222,160", alfa * 0.5);
+          ctx.fillStyle = `rgba(${p.rgb},${alfa})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.tam, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          const titila = 0.5 + 0.5 * Math.sin(t / 170 + p.fase);
+          destello(ctx, p.x, p.y, p.tam, alfa * (0.45 + 0.55 * titila), p.giro * 0.15);
+        }
+      }
+
+      return t < DURACION_MS;
+    },
+  };
+};
+
+/**
+ * Se lanza al montarse, cae una sola vez y se desmonta sola. No captura
  * toques, así que se puede seguir usando la pantalla mientras cae.
- *
  * Con "reducir movimiento" no se muestra.
  */
 const Celebracion = () => {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [activa, setActiva] = useState(
-    () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
-
-  useEffect(() => {
-    if (!activa) return;
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const W = window.innerWidth;
-    const H = window.innerHeight;
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    // Física proporcional al alto de pantalla: el confeti sube lo mismo en un
-    // tótem de 1920 px que en una pantalla más baja.
-    const gravedad = H * 0.00042;
-    const azar = (a: number, b: number) => a + Math.random() * (b - a);
-
-    const piezas: Pieza[] = Array.from({ length: PIEZAS }, (_, i) => {
-      const izquierda = i % 2 === 0;
-      const formas: Pieza["forma"][] = ["papel", "papel", "papel", "estrella", "copo"];
-      return {
-        x: izquierda ? azar(-10, W * 0.08) : azar(W * 0.92, W + 10),
-        y: H + azar(0, 40),
-        vx: (izquierda ? 1 : -1) * azar(W * 0.004, W * 0.011),
-        vy: -azar(H * 0.017, H * 0.026),
-        giro: azar(0, Math.PI * 2),
-        vgiro: azar(-0.25, 0.25),
-        tam: azar(6, 13),
-        color: COLORES[Math.floor(Math.random() * COLORES.length)],
-        forma: formas[Math.floor(Math.random() * formas.length)],
-      };
-    });
-
-    const dibujar = (p: Pieza) => {
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.giro);
-      ctx.fillStyle = p.color;
-      if (p.forma === "papel") {
-        // El coseno del giro achata el papel: parece que da vueltas en el aire.
-        ctx.fillRect(-p.tam / 2, (-p.tam * 0.7 * Math.abs(Math.cos(p.giro * 2))) / 2, p.tam, p.tam * 0.7 * Math.abs(Math.cos(p.giro * 2)) + 1);
-      } else if (p.forma === "estrella") {
-        ctx.beginPath();
-        for (let i = 0; i < 8; i++) {
-          const ang = (Math.PI / 4) * i;
-          const r = i % 2 === 0 ? p.tam : p.tam * 0.25;
-          ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r);
-        }
-        ctx.closePath();
-        ctx.fill();
-      } else {
-        ctx.fillStyle = "rgba(255,255,255,0.9)";
-        ctx.beginPath();
-        ctx.arc(0, 0, p.tam * 0.38, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    };
-
-    const inicio = performance.now();
-    let marco = 0;
-
-    const bucle = (ahora: number) => {
-      ctx.clearRect(0, 0, W, H);
-      let vivas = 0;
-      for (const p of piezas) {
-        p.vy += gravedad;
-        p.vx *= 0.985;
-        p.vy *= p.vy > 0 ? 0.97 : 0.995; // cae como papel: el aire lo frena
-        p.x += p.vx + Math.sin(p.giro) * 0.6;
-        p.y += p.vy;
-        p.giro += p.vgiro;
-        if (p.y < H + 30) {
-          vivas++;
-          dibujar(p);
-        }
-      }
-      if (vivas > 0 && ahora - inicio < DURACION_MAX_MS) {
-        marco = requestAnimationFrame(bucle);
-      } else {
-        setActiva(false);
-      }
-    };
-
-    marco = requestAnimationFrame(bucle);
-    return () => cancelAnimationFrame(marco);
-  }, [activa]);
-
+  const [activa, setActiva] = useState(() => !prefiereQuieto());
   if (!activa) return null;
+  return <Lluvia alTerminar={() => setActiva(false)} />;
+};
 
-  return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      style={{ position: "fixed", inset: 0, width: "100%", height: "100%", zIndex: 40, pointerEvents: "none" }}
-    />
-  );
+/**
+ * Va directo a <body>: el cuerpo de cada pantalla entra con una animación de
+ * transform, y un ancestro con transform encierra a los position: fixed.
+ */
+const Lluvia = ({ alTerminar }: { alTerminar: () => void }) => {
+  const ref = useLienzoAnimado(crearLluvia, alTerminar);
+  return createPortal(<canvas ref={ref} className="nv-celebracion" aria-hidden="true" />, document.body);
 };
 
 export default Celebracion;

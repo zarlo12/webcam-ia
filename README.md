@@ -1,143 +1,122 @@
-# Claro empresas · Postal navideña
+# Ranchera · Foto con marco
 
-Kiosco de postales navideñas. El visitante deja su nombre, celular, correo y
-empresa, elige una de tres escenas, se toma una foto —solo o con todo su
-equipo— y recibe una postal con un QR para descargarla en el celular.
-
-```
-registro → escenas → cámara → generando → postal → QR
-```
-
-- Kiosco: **https://claro-empresas-navidad.web.app**
-- Panel de registros: **https://claro-empresas-navidad.web.app/panel**
-
-## La regla de esta campaña: las personas no se tocan
-
-A diferencia de las campañas anteriores, aquí **no hay IA generativa sobre las
-personas**. Un modelo que "re-dibuja" la foto nunca puede garantizar que la
-cara y la ropa queden idénticas. En cambio, la postal se arma así:
+Kiosco de fotos para Ranchera. **Sin IA y sin registro**: la gente se toma la
+foto, sale con el marco de la marca y se la lleva al celular escaneando un QR.
 
 ```
-fondo fijo  +  personas recortadas  +  marco con logo y felicitación
+cámara en vivo con el marco → 3·2·1 → revisión (repetir / me la llevo) → QR
 ```
 
-1. **Recorte** — un modelo de segmentación (BiRefNet) solo decide qué píxeles
-   son persona y cuáles fondo. Los de la persona salen tal cual entraron.
-   Funciona con varias personas a la vez y descarta a la gente que pasa por
-   detrás en el evento.
-2. **Composición** — con `sharp`, sobre una de las tres escenas fijas.
-3. **Marco** — logo arriba, "Feliz Navidad" abajo y destellos solo en la
-   franja superior y los bordes extremos, para no pintar nunca encima de una
-   cara.
+- Kiosco: **https://ranchera-fotos.web.app**
+- Página del celular (la abre el QR): `https://ranchera-fotos.web.app/f/<id>`
 
-Tarda unos 5–6 s por postal.
+## Cómo funciona
 
-### Las tres escenas son fijas
+1. **Cámara** — el video en vivo va dentro de la ventana del marco, así que
+   todos ven cómo van a quedar y se acomodan. Sin espejo: la foto sale igual a
+   como se vio.
+2. **Cuenta 3·2·1** con pitidos, flecha hacia la cámara y destello.
+3. **Revisión** — la foto congelada con el marco: *Repetir* o *¡Me la llevo!*.
+   Si nadie decide en 45 s, se descarta.
+4. **QR** — la foto sube, el servidor le pone el marco en alta (2500×1665) y
+   aparece el código. A los 60 s el kiosco vuelve solo a la cámara.
+5. **Celular** — el QR abre una página con la foto y un botón *Guardar foto*
+   que abre el menú del celular (en iPhone, "Guardar imagen" la deja en Fotos).
 
-| | Escena | |
-|---|---|---|
-| 1 | **Gala Dorada** | cortina de luces doradas entre dos árboles de gala |
-| 2 | **Rojo Claro** | esferas brillantes y un árbol de luz, en el rojo de la marca |
-| 3 | **Invierno Mágico** | sendero nevado iluminado por faroles |
+Sirve igual en tótem vertical que en pantalla horizontal: la interfaz se
+reacomoda sola.
 
-Se generaron **una sola vez** y viven como archivos en el repo: todos los
-visitantes reciben siempre las mismas. Los prompts exactos están en
-[`referencias_04/fondos/PROMPTS.md`](referencias_04/fondos/PROMPTS.md), por si
-algún día hay que rehacer una.
+## El marco
 
-## Assets
+El maestro es `referencias_05/MarcoFotosRanchera_cv2.png` (2500×1665, ventana
+transparente). Los otros dos archivos del cliente son el mismo arte: el PNG de
+850 px es una copia chica y el `.ai` es la versión de impresión (un raster de
+1772 px con margen café alrededor).
 
-Los de `src/assets/navidad/` y `backend/functions/assets/navidad/` **no se
-editan a mano**: se derivan de `referencias_04/` con
+La **ventana** —dónde va la foto— se mide del canal alfa y vive en dos sitios
+que deben coincidir:
+
+- `src/config/ranchera.ts` (para pintar el video en vivo)
+- `backend/functions/src/config/ranchera.ts` (para componer la foto final)
+
+Si cambia el arte, basta con reemplazar el PNG y correr:
 
 ```bash
-npm run assets          # python3 scripts/prepare-navidad-assets.py
+python3 scripts/prepare-ranchera-assets.py
 ```
 
-El script dibuja los tres marcos y genera las vistas previas de la pantalla de
-selección **con el mismo montaje que hace el backend** sobre una foto de grupo
-de muestra: el visitante ve exactamente lo que va a recibir.
+El script regenera el marco del servidor y del kiosco, las fuentes, los bordes
+de sello y una foto de muestra (`referencias_05/muestra-ranchera.jpg`), y
+**falla si los números de la ventana no coinciden con el arte**.
 
-### ⚠️ El logo de Claro empresas es provisional
+Ojo al encuadre: abajo a los lados el marco trae el sello de parrilla y el
+granero, que tapan hasta ~30 % del alto. Las caras deben ir del centro hacia
+arriba; la vista en vivo lo deja claro.
 
-No se encontró el archivo oficial en alta. El lockup actual
-(`referencias_04/logo/claro-empresas.png`) usa el "Claro" con el destello
-**auténtico**, extraído del logo de Claro sports, y "empresas" compuesto en
-Montserrat — la tipografía oficial es la propia de Claro.
+## Backend (Cloud Functions, prefijo `ranchera`)
 
-Para cambiarlo por el oficial: reemplazar `claro-empresas.png` (versión a
-color, "empresas" en blanco) y `claro-empresas-blanco.png` (todo blanco, para
-la escena roja) en `referencias_04/logo/`, correr `npm run assets` y
-redesplegar functions y hosting.
-
-## Backend
-
-Cloud Functions en el proyecto de Firebase `imagen-ia-845a3`, que hospeda
-varias activaciones a la vez. **`claro-tech-summit` y `claro-datatech` están en
-producción**, así que todo lo de esta va con nombre propio:
-
-| | |
+| Función | Qué hace |
 |---|---|
-| Funciones | `generateNavidadImage`, `navidadHealthCheck`, `listNavidadParticipantes` |
-| Colección Firestore | `claro_empresas_navidad_participantes` |
-| Storage | `claro-empresas-navidad/{originales,recortes,postales}` |
-| Hosting | sitio `claro-empresas-navidad` |
+| `rancheraSubirFoto` | POST multipart (campo `foto`) → pone el marco con sharp → Storage → `{ id }` |
+| `rancheraFoto` | GET `/foto/<id>.jpg` (por Hosting) → el JPEG. `?descargar=1` lo entrega como adjunto |
+| `rancheraHealthCheck` | Estado |
 
-`deploy-navidad.sh` despliega por nombre a propósito: un
-`firebase deploy --only functions` sin filtro rompería las otras campañas.
+- El marco se compone **en el servidor**: cualquier imagen que entre sale con
+  el marco de Ranchera, así que el endpoint no sirve para alojar otra cosa.
+- Storage: `ranchera-fotos/fotos/<id>.jpg`, **privado**. Solo se llega por
+  `rancheraFoto` con el id del QR (10 caracteres al azar, imposible de adivinar).
+- Firestore: `ranchera_fotos/<id>` con tamaño, medida y tiempo de proceso.
+  Sin datos personales. Si Firestore falla, la foto igual se entrega.
 
-### Proveedor del recorte
+El proyecto de Firebase (`imagen-ia-845a3`) es compartido con otras campañas
+en producción: por eso todo va prefijado y se despliega por nombre.
 
-Sigue a `IMAGE_PROVIDER` en el `.env` de las funciones, igual que las otras
-campañas:
+## Desplegar
 
-| | fal.ai (por defecto) | Replicate |
-|---|---|---|
-| Modelo | BiRefNet v2, 2048 px, bordes refinados | BiRefNet |
-| Tiempo | ~1,2 s | ~6 s |
+```bash
+# 1. Funciones (solo las de Ranchera)
+cd backend/functions && ./deploy-ranchera.sh
 
-El refinado de bordes de fal quita el halo gris que deja el fondo original en
-el pelo; por eso es el principal. Para probar el otro sin redesplegar, se manda
-`provider=replicate` en la petición.
+# 2. Sitio — la primera vez hay que crearlo
+cd ../..
+firebase hosting:sites:create ranchera-fotos --project imagen-ia-845a3
+firebase deploy --only hosting --project imagen-ia-845a3   # compila solo antes de subir
 
-## Panel de registros
+# 3. Prueba de punta a punta
+./test-ranchera.sh referencias_04/muestra/grupo.jpg
+```
 
-Tabla de participantes con la foto original y la postal, filtros, cifras y
-exportación a Excel y CSV.
-
-> ⚠️ **El panel no tiene contraseña** y muestra nombre, celular, correo y
-> empresa. Para cerrarlo: descomentar el bloque `PANEL_TOKEN` en
-> [`navidadController.ts`](backend/functions/src/controllers/navidadController.ts),
-> poner `PANEL_TOKEN=...` en el `.env`, redesplegar y entrar con `/panel?token=...`.
-
-## Comandos
+## Desarrollo
 
 ```bash
 npm install
-npm run dev                      # frontend en local
-npm run build                    # compila y empaqueta
-npm run assets                   # regenera marcos y vistas previas
-
-cd backend/functions
-./deploy-navidad.sh              # despliega SOLO las funciones de esta activación
-
-./test-navidad.sh foto.jpg 3     # prueba los endpoints contra producción
+npm run dev        # kiosco en http://localhost:5173
 ```
 
-Hosting (desde la raíz del proyecto, no desde `backend/`):
+En local el QR apunta al sitio de producción (un celular no puede abrir
+`localhost`), y `/foto/...` se pide al sitio publicado por el proxy de Vite.
 
-```bash
-firebase deploy --only hosting
+Ajustes en `src/config/ranchera.ts`: segundos de cuenta regresiva, esperas de
+revisión y de QR, y `SONIDO` para apagar pitidos y obturador.
+
+## Estructura
+
+```
+src/
+├── App.tsx                         # "/" → kiosco · "/f/<id>" → celular
+├── config/ranchera.ts              # ventana del marco, tiempos, URLs
+├── screens/ranchera/
+│   ├── Kiosko.tsx                  # cámara → cuenta → revisión → QR
+│   └── Descarga.tsx                # página del celular
+├── components/ranchera/            # marco en vivo, obturador, botones de sello,
+│                                   # tarjeta QR, fondo con brasas, confeti, sonidos
+├── components/Webcam/              # cámara (sin espejo)
+└── services/rancheraService.ts     # subida de la foto
+backend/functions/src/
+├── config/ranchera.ts
+├── controllers/rancheraController.ts
+└── utils/ranchera{Composer,Storage,Firestore}.ts
 ```
 
-## Otras campañas en este repo
-
-Cada una vive en su propia rama y comparte el proyecto de Firebase, con todo
-prefijado para no chocar:
-
-| Rama | Activación | Colección |
-|---|---|---|
-| `navidad-claro-empresas` | Claro empresas · Postal navideña | `claro_empresas_navidad_participantes` |
-| `proyecto-03` | Claro media · DATA TECH | `claro_datatech_participantes` |
-| `claro-tech-summit` | Claro Tech Summit 2026 | `claro_tech_summit_participantes` |
-| `feria-flores` | Feria de las Flores | `feria_colombia_participantes` |
+Fuentes: Ultra (Apache 2.0) para titulares e IBM Plex Sans (OFL), la de
+ranchera.com.co, para el texto. El logo es el oficial del sitio.

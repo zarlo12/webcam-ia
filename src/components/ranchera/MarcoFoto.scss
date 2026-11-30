@@ -1,0 +1,170 @@
+@use "../../styles/ranchera" as r;
+
+.rk-foto {
+  position: relative;
+  aspect-ratio: 2500 / 1665;
+  filter: drop-shadow(0 2vmin 3vmin rgba(0, 0, 0, 0.6));
+}
+
+.rk-foto__ventana {
+  position: absolute;
+  overflow: hidden;
+  background: #0b0602;
+}
+
+.rk-foto__marco {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+
+/**
+ * La foto recién tomada "se revela": sale del destello lavada y sin color y
+ * en un instante toma sus colores, como una instantánea.
+ */
+.rk-foto__captura {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: rk-revela 0.9s ease-out both;
+}
+
+@keyframes rk-revela {
+  from {
+    filter: saturate(0.1) brightness(1.6) contrast(0.8);
+  }
+  to {
+    filter: none;
+  }
+}
+
+/* ------------------------------------------------------------ avisos */
+
+.rk-foto__aviso {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2vmin;
+  padding: 0 10%;
+  color: r.$crema;
+  font-size: clamp(0.95rem, 2.6vmin, 1.6rem);
+  font-weight: 600;
+  text-align: center;
+
+  &--error {
+    background: rgba(r.$cafe, 0.85);
+
+    strong {
+      font-family: r.$fuente-titulo;
+      font-weight: 400;
+      font-size: 1.3em;
+    }
+
+    span {
+      color: r.$crema-texto;
+      font-weight: 500;
+    }
+
+    button {
+      margin-top: 1vmin;
+      padding: 0.6em 1.6em;
+      border: 2px solid r.$crema;
+      border-radius: 999px;
+      background: transparent;
+      color: r.$crema;
+      font: inherit;
+      cursor: pointer;
+    }
+  }
+}
+
+.rk-foto__girando {
+  width: 6vmin;
+  height: 6vmin;
+  border: 0.7vmin solid rgba(r.$crema, 0.25);
+  border-top-color: r.$ambar;
+  border-radius: 50%;
+  animation: rk-gira 0.9s linear infinite;
+}
+
+@keyframes rk-gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ------------------------------------------------------ cuenta regresiva */
+
+.rk-foto__cuenta {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 34%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/** El aro se vacía en el segundo que dura cada número. */
+.rk-foto__anillo {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+
+  circle {
+    fill: rgba(r.$cafe, 0.55);
+    stroke: r.$crema;
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    animation: rk-anillo 1s linear both;
+  }
+}
+
+@keyframes rk-anillo {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 1;
+  }
+}
+
+.rk-foto__numero {
+  position: relative;
+  @include r.titulo-cartel;
+  font-size: clamp(4rem, 17vmin, 13rem);
+  line-height: 1;
+  /* Ultra se sienta alto: se baja para centrarlo en el aro. */
+  transform: translateY(0.06em);
+  animation: rk-numero 1s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+@keyframes rk-numero {
+  0% {
+    opacity: 0;
+    scale: 1.8;
+  }
+  25% {
+    opacity: 1;
+    scale: 1;
+  }
+  85% {
+    opacity: 1;
+    scale: 0.92;
+  }
+  100% {
+    opacity: 0;
+    scale: 0.8;
+  }
+}

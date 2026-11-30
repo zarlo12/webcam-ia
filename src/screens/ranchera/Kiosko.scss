@@ -1,0 +1,336 @@
+@use "../../styles/ranchera" as r;
+
+/**
+ * Una sola cuadrícula para todo el recorrido. En vertical (tótem):
+ *
+ *     titular
+ *     foto con marco
+ *     botones / QR
+ *
+ * En horizontal (pantalla o TV), la foto a la izquierda y el resto a la derecha.
+ * El ancho de la foto es una variable por fase: al llegar al QR se encoge y
+ * se ladea, con transición, en vez de saltar a otra pantalla.
+ */
+.rk {
+  --foto-ancho: min(94vw, 64dvh);
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "cabeza"
+    "escenario"
+    "acciones";
+  justify-items: center;
+  align-items: center;
+  row-gap: 2.4dvh;
+  /* Abajo, aire para el mantel del fondo. */
+  padding: 4.5dvh 4vw calc(6.5vmin + 3.5dvh);
+  overflow: hidden;
+  color: r.$crema;
+  font-family: r.$fuente-texto;
+  /* Kiosco táctil: sin zoom por doble toque ni selección de texto. */
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.rk--qr {
+  --foto-ancho: min(80vw, 38dvh);
+}
+
+.rk__cabeza,
+.rk__escenario,
+.rk__acciones {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes rk-entra {
+  from {
+    opacity: 0;
+    transform: translateY(3vmin);
+  }
+}
+
+/* ---------------------------------------------------------------- titular */
+
+.rk__cabeza {
+  grid-area: cabeza;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2vmin;
+  text-align: center;
+  animation: rk-entra 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.rk__kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  margin: 0;
+  color: r.$ambar;
+  font-size: clamp(0.8rem, 2.3vmin, 1.4rem);
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+
+  .rk-icono {
+    width: 1.1em;
+    height: 1.1em;
+  }
+}
+
+.rk__titulo {
+  margin: 0;
+  @include r.titulo-cartel;
+  font-size: clamp(2.2rem, 8.2vmin, 7rem);
+}
+
+.rk__sub {
+  margin: 0;
+  max-width: 30ch;
+  color: r.$crema-texto;
+  font-size: clamp(1rem, 2.7vmin, 1.8rem);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/* En el QR los pasos ya dicen qué hacer: el subtítulo sobra. */
+.rk--qr .rk__sub {
+  display: none;
+}
+
+/** Flecha que salta hacia la cámara durante la cuenta. */
+.rk__flecha {
+  width: clamp(2.5rem, 8vmin, 6rem);
+  height: auto;
+  color: r.$ambar;
+  filter: drop-shadow(0 0.4vmin 0 r.$rojo-oscuro);
+  animation: rk-salta 0.55s ease-in-out infinite alternate;
+}
+
+@keyframes rk-salta {
+  to {
+    transform: translateY(-1.6vmin);
+  }
+}
+
+/* -------------------------------------------------------------- escenario */
+
+.rk__escenario {
+  grid-area: escenario;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+
+  /* Un foco cálido detrás de la foto, como la luz de una parrilla encendida. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -8% -4%;
+    background: radial-gradient(closest-side, rgba(r.$ambar, 0.2), rgba(r.$brasa, 0.06) 60%, transparent);
+    pointer-events: none;
+  }
+}
+
+.rk__foto {
+  width: var(--foto-ancho);
+  transition:
+    width 0.7s cubic-bezier(0.65, 0, 0.35, 1),
+    rotate 0.8s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.rk--qr .rk__foto {
+  rotate: -3deg;
+}
+
+/* Durante la cuenta el marco se enciende: "ya viene". */
+.rk--cuenta .rk__foto {
+  filter: drop-shadow(0 0 2.5vmin rgba(r.$ambar, 0.6)) drop-shadow(0 2vmin 3vmin rgba(0, 0, 0, 0.6));
+}
+
+/* --------------------------------------------------------------- acciones */
+
+.rk__acciones {
+  grid-area: acciones;
+  display: flex;
+  justify-content: center;
+  animation: rk-entra 0.5s 0.08s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.rk__botones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3vmin 4vmin;
+}
+
+.rk__entrega {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas:
+    "qr pasos"
+    "nueva nueva";
+  align-items: center;
+  justify-items: center;
+  column-gap: 5vmin;
+  row-gap: 3.5dvh;
+
+  .rk-qr {
+    grid-area: qr;
+  }
+}
+
+.rk__pasos {
+  grid-area: pasos;
+  display: flex;
+  flex-direction: column;
+  gap: 2.2vmin;
+  max-width: 38vw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(0.95rem, 2.5vmin, 1.6rem);
+  font-weight: 600;
+  line-height: 1.25;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    animation: rk-entra 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+.rk__paso-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 50%;
+  background: r.$rojo;
+  box-shadow: 0 0.15em 0 r.$rojo-oscuro;
+  color: r.$crema;
+  font-family: r.$fuente-titulo;
+  font-size: 0.85em;
+}
+
+.rk__paso-icono {
+  flex: none;
+  width: 1.4em;
+  height: 1.4em;
+  color: r.$ambar;
+}
+
+.rk__nueva {
+  grid-area: nueva;
+}
+
+/* ------------------------------------------------------------ utilitarios */
+
+/** Destello de la foto: toda la pantalla, un instante. */
+.rk__destello {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: #fff;
+  animation: rk-destello 0.45s ease-out both;
+  pointer-events: none;
+}
+
+@keyframes rk-destello {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.rk__pantalla {
+  position: fixed;
+  top: 1.4vmin;
+  right: 1.4vmin;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: max(40px, 4.5vmin);
+  aspect-ratio: 1;
+  padding: 0.9vmin;
+  border: 1px solid rgba(r.$crema, 0.25);
+  border-radius: 1vmin;
+  background: rgba(0, 0, 0, 0.25);
+  color: r.$crema;
+  opacity: 0.35;
+  cursor: pointer;
+
+  &:hover {
+    opacity: 0.9;
+  }
+
+  .rk-icono {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+/* -------------------------------------------------------------- horizontal */
+
+@media (orientation: landscape) {
+  .rk {
+    --foto-ancho: min(60vw, 118dvh);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 34vw);
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "escenario cabeza"
+      "escenario acciones";
+    column-gap: 3vw;
+    row-gap: 4dvh;
+    padding: 4dvh 3vw calc(6.5vmin + 3dvh);
+  }
+
+  .rk--qr {
+    --foto-ancho: min(50vw, 90dvh);
+  }
+
+  .rk__cabeza {
+    align-self: end;
+  }
+
+  .rk__acciones {
+    align-self: start;
+  }
+
+  .rk__titulo {
+    font-size: clamp(2rem, 7vmin, 6rem);
+  }
+
+  .rk--qr .rk__titulo {
+    font-size: clamp(1.8rem, 5.6vmin, 5rem);
+  }
+
+  .rk__entrega {
+    grid-template-columns: auto;
+    grid-template-areas:
+      "qr"
+      "pasos"
+      "nueva";
+    row-gap: 3dvh;
+
+    .rk-qr {
+      --tam: min(22vw, 32dvh);
+    }
+  }
+
+  .rk__pasos {
+    max-width: none;
+    gap: 1.4vmin;
+    font-size: clamp(0.9rem, 2.2vmin, 1.4rem);
+  }
+}

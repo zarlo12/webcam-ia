@@ -33,7 +33,7 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.processWebcamImage = exports.sendToVTEX = exports.healthCheck = exports.getProcessingStatus = exports.generateAIImage = exports.getCircusStatus = exports.circusHealthCheck = exports.generateCircusImage = exports.getFeriaStatus = exports.feriaHealthCheck = exports.generateFeriaImage = exports.listSummitParticipantes = exports.getSummitStatus = exports.summitHealthCheck = exports.generateSummitImage = exports.listDatatechParticipantes = exports.datatechHealthCheck = exports.generateDatatechImage = exports.listNavidadParticipantes = exports.navidadHealthCheck = exports.generateNavidadImage = void 0;
+exports.processWebcamImage = exports.sendToVTEX = exports.healthCheck = exports.getProcessingStatus = exports.generateAIImage = exports.getCircusStatus = exports.circusHealthCheck = exports.generateCircusImage = exports.getFeriaStatus = exports.feriaHealthCheck = exports.generateFeriaImage = exports.listSummitParticipantes = exports.getSummitStatus = exports.summitHealthCheck = exports.generateSummitImage = exports.listDatatechParticipantes = exports.datatechHealthCheck = exports.generateDatatechImage = exports.listNavidadParticipantes = exports.navidadHealthCheck = exports.generateNavidadImage = exports.rancheraHealthCheck = exports.rancheraFoto = exports.rancheraSubirFoto = void 0;
 const dotenv = __importStar(require("dotenv"));
 // Load environment variables
 dotenv.config();
@@ -43,6 +43,11 @@ const v2_1 = require("firebase-functions/v2");
     maxInstances: 10,
     region: "us-central1",
 });
+// Ranchera · Foto con marco (sin IA, sin registro)
+var rancheraController_1 = require("./controllers/rancheraController");
+Object.defineProperty(exports, "rancheraSubirFoto", { enumerable: true, get: function () { return rancheraController_1.rancheraSubirFoto; } });
+Object.defineProperty(exports, "rancheraFoto", { enumerable: true, get: function () { return rancheraController_1.rancheraFoto; } });
+Object.defineProperty(exports, "rancheraHealthCheck", { enumerable: true, get: function () { return rancheraController_1.rancheraHealthCheck; } });
 // Claro empresas · Postal navideña
 var navidadController_1 = require("./controllers/navidadController");
 Object.defineProperty(exports, "generateNavidadImage", { enumerable: true, get: function () { return navidadController_1.generateNavidadImage; } });

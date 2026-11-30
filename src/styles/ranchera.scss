@@ -1,0 +1,63 @@
+/**
+ * Tokens de Ranchera · Foto con marco.
+ *
+ * Tomados de ranchera.com.co: el café casi negro de sus fondos, el rojo de
+ * sus botones y el crema de su papel. El marco trae madera, papel crema,
+ * rayas rojas y mantel de cuadros: la interfaz repite ese lenguaje alrededor,
+ * en oscuro, para que la foto sea lo más brillante de la pantalla.
+ */
+
+$cafe: #2a1605;
+$cafe-2: #38281b;
+$noche: #140a02;
+$rojo: #d6121a;
+$rojo-vivo: #fc331d;
+$rojo-oscuro: #8a0a0f;
+$crema: #f4f4e8;
+$crema-2: #e9e8d7;
+$crema-texto: rgba(244, 244, 232, 0.78);
+$madera: #b78d66;
+$ambar: #ffb547;
+$brasa: #ff6a1f;
+
+$fuente-titulo: "Ultra", "Rockwell Extra Bold", "Rockwell", Georgia, serif;
+$fuente-texto: "IBM Plex Sans", system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
+
+/** Proporción del marco (2500×1665). */
+$marco-proporcion: calc(2500 / 1665);
+
+/**
+ * Titular de cartel: Ultra en crema con una sombra roja corrida, como letra
+ * impresa en un afiche de feria.
+ */
+@mixin titulo-cartel($sombra: $rojo) {
+  font-family: $fuente-titulo;
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+  color: $crema;
+  text-shadow:
+    0.05em 0.06em 0 $sombra,
+    0.05em 0.06em 0.3em rgba(0, 0, 0, 0.55);
+}
+
+/**
+ * Recorta la caja con un borde de sello o brochazo (assets/ranchera/borde-*.svg).
+ * La sombra de un elemento recortado se pierde con la máscara: por eso los
+ * botones ponen la máscara en la "cara" y el filtro de sombra en el padre.
+ */
+@mixin borde-aspero($forma: ancho) {
+  -webkit-mask: var(--rk-borde-#{$forma}) center / 100% 100% no-repeat;
+  mask: var(--rk-borde-#{$forma}) center / 100% 100% no-repeat;
+}
+
+/**
+ * Mantel de cuadros rojo y crema: dos juegos de franjas semitransparentes que,
+ * al cruzarse, dan los tres tonos del cuadro vichy.
+ */
+@mixin mantel($cuadro: 4vmin) {
+  background:
+    linear-gradient(90deg, rgba($rojo, 0.62) 50%, transparent 0) 0 0 / #{$cuadro} #{$cuadro},
+    linear-gradient(rgba($rojo, 0.62) 50%, transparent 0) 0 0 / #{$cuadro} #{$cuadro},
+    $crema;
+}

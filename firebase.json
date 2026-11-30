@@ -1,7 +1,7 @@
 {
-  "//": "Solo Hosting. Las Cloud Functions se despliegan con backend/firebase.json (ver backend/functions/deploy-navidad.sh).",
+  "//": "Solo Hosting. Las Cloud Functions se despliegan con backend/firebase.json (ver backend/functions/deploy-ranchera.sh). /foto/** pasa a rancheraFoto: la página del celular pide la foto a su mismo dominio para poder guardarla.",
   "hosting": {
-    "site": "claro-empresas-navidad",
+    "site": "ranchera-fotos",
     "public": "dist",
     "predeploy": ["npm run build"],
     "ignore": [
@@ -9,19 +9,14 @@
       "**/.*",
       "**/node_modules/**"
     ],
-    "redirects": [
-      {
-        "source": "/aviso",
-        "destination": "/aviso.html",
-        "type": 301
-      },
-      {
-        "source": "/panel",
-        "destination": "/panel.html",
-        "type": 301
-      }
-    ],
     "rewrites": [
+      {
+        "source": "/foto/**",
+        "function": {
+          "functionId": "rancheraFoto",
+          "region": "us-central1"
+        }
+      },
       {
         "source": "**",
         "destination": "/index.html"
@@ -43,6 +38,15 @@
           {
             "key": "Cache-Control",
             "value": "no-cache, max-age=0"
+          }
+        ]
+      },
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Permissions-Policy",
+            "value": "camera=(self)"
           }
         ]
       }

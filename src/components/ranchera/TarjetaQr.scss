@@ -1,0 +1,126 @@
+@use "../../styles/ranchera" as r;
+
+.rk-qr {
+  --tam: min(44vw, 26dvh);
+  position: relative;
+  width: var(--tam);
+  filter: drop-shadow(0 1.4vmin 0 #8c6a4b) drop-shadow(0 2.6vmin 3vmin rgba(0, 0, 0, 0.5));
+  animation: rk-qr-entra 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+
+@keyframes rk-qr-entra {
+  from {
+    opacity: 0;
+    transform: translateY(4vmin) rotate(4deg) scale(0.85);
+  }
+}
+
+.rk-qr__papel {
+  @include r.borde-aspero(cuadro);
+  padding: 7%;
+  background: linear-gradient(180deg, #fffdf2, r.$crema 60%, r.$crema-2);
+}
+
+.rk-qr__codigo {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 1.2vmin;
+  background: #fffdf5;
+  overflow: hidden;
+}
+
+/** El código aparece con un pequeño salto cuando la foto ya está lista. */
+.rk-qr__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: rk-qr-aparece 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+
+@keyframes rk-qr-aparece {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+/** Etiqueta de sello sobre la esquina: lo primero que se lee. */
+.rk-qr__etiqueta {
+  position: absolute;
+  top: -4.5%;
+  left: 50%;
+  padding: 0.55em 1.2em 0.45em;
+  background: linear-gradient(180deg, r.$rojo-vivo, r.$rojo);
+  color: r.$crema;
+  font-family: r.$fuente-titulo;
+  font-size: clamp(0.9rem, 2.6vmin, 1.7rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  @include r.borde-aspero(ancho);
+  transform: translateX(-50%) rotate(-5deg);
+  animation: rk-etiqueta 0.45s 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.5) both;
+}
+
+@keyframes rk-etiqueta {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) rotate(-5deg) scale(1.8);
+  }
+}
+
+/* ---------------------------------------------------------------- espera */
+
+.rk-qr__espera,
+.rk-qr__error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4vmin;
+  padding: 8%;
+  color: r.$cafe;
+  font-size: clamp(0.85rem, 2.3vmin, 1.4rem);
+  font-weight: 600;
+  text-align: center;
+}
+
+.rk-qr__herradura {
+  width: 32%;
+  height: auto;
+  color: #9a6b3f;
+  animation: rk-herradura 1.1s ease-in-out infinite;
+}
+
+/* La herradura de la suerte salta y gira, como lanzada al aire. */
+@keyframes rk-herradura {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  45% {
+    transform: translateY(-22%) rotate(180deg);
+  }
+  60% {
+    transform: translateY(-22%) rotate(200deg);
+  }
+}
+
+.rk-qr__error {
+  strong {
+    font-family: r.$fuente-titulo;
+    font-weight: 400;
+    color: r.$rojo;
+  }
+
+  span {
+    font-weight: 500;
+    color: r.$cafe-2;
+  }
+}
+
+.rk-qr__reintentar {
+  margin-top: 1vmin;
+  font-size: clamp(0.8rem, 2vmin, 1.2rem);
+}

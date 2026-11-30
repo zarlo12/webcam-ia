@@ -1,8 +1,8 @@
 {
-  "name": "claro-empresas-navidad",
+  "name": "ranchera-fotos",
   "private": true,
   "version": "1.0.0",
-  "description": "Kiosco de postales navide\u00f1as \u00b7 Claro empresas (recorte de personas + escena fija)",
+  "description": "Kiosco de fotos con marco · Ranchera (sin IA, sin registro, descarga por QR)",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,7 +12,7 @@
     "functions:build": "cd backend/functions && npm run build",
     "functions:serve": "cd backend/functions && npm run serve",
     "functions:deploy": "cd backend/functions && npm run deploy",
-    "assets": "python3 scripts/prepare-navidad-assets.py"
+    "assets": "python3 scripts/prepare-ranchera-assets.py"
   },
   "dependencies": {
     "axios": "^1.8.1",

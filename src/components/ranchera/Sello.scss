@@ -1,0 +1,92 @@
+@use "../../styles/ranchera" as r;
+
+/*
+ * El botón es transparente y lleva la sombra; la cara lleva la máscara de
+ * sello. Así la sombra sigue el borde irregular (una máscara se come la
+ * sombra del mismo elemento).
+ */
+.rk-sello {
+  --canto: #{r.$rojo-oscuro};
+  --cara: linear-gradient(180deg, #{r.$rojo-vivo} 0%, #{r.$rojo} 45%, #c10f17 100%);
+  --tinta: #{r.$crema};
+
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-size: clamp(1rem, 3vmin, 1.9rem);
+  filter: drop-shadow(0 0.32em 0 var(--canto)) drop-shadow(0 0.7em 0.9em rgba(0, 0, 0, 0.45));
+  transition: filter 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+
+  &--crema {
+    --canto: #8c6a4b;
+    --cara: linear-gradient(180deg, #fffdf2 0%, #{r.$crema} 55%, #{r.$crema-2} 100%);
+    --tinta: #{r.$cafe};
+  }
+
+  &:active:not(:disabled) {
+    filter: drop-shadow(0 0.08em 0 var(--canto)) drop-shadow(0 0.3em 0.5em rgba(0, 0, 0, 0.45));
+
+    .rk-sello__cara {
+      transform: translateY(0.24em);
+    }
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+}
+
+.rk-sello__cara {
+  @include r.borde-aspero(ancho);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  min-width: 9.5em;
+  padding: 0.95em 1.7em 0.85em;
+  overflow: hidden;
+  background: var(--cara);
+  color: var(--tinta);
+  font-family: r.$fuente-titulo;
+  font-size: 1em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: transform 0.12s ease;
+}
+
+.rk-sello__icono {
+  position: relative;
+  width: 1.35em;
+  height: 1.35em;
+  flex: none;
+}
+
+.rk-sello__texto {
+  position: relative;
+  /* Ultra se sienta alto en su caja: se baja un pelo para centrarla óptica. */
+  transform: translateY(0.06em);
+}
+
+/** Franja que se vacía de izquierda a derecha durante `--duracion`. */
+.rk-sello__vaciado {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.14);
+  transform-origin: right center;
+  animation: rk-vaciado var(--duracion) linear both;
+}
+
+@keyframes rk-vaciado {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}

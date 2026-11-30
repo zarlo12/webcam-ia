@@ -11,6 +11,13 @@ setGlobalOptions({
   region: "us-central1",
 });
 
+// Ranchera · Foto con marco (sin IA, sin registro)
+export {
+  rancheraSubirFoto,
+  rancheraFoto,
+  rancheraHealthCheck,
+} from "./controllers/rancheraController";
+
 // Claro empresas · Postal navideña
 export {
   generateNavidadImage,

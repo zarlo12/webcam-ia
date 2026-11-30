@@ -1,48 +1,39 @@
-/* Claro empresas · Postal navideña — base global */
+/* Ranchera · Foto con marco — base global */
 
 /*
- * Fuentes con licencia OFL, empaquetadas con la app: el kiosco no depende de
- * internet para verse bien, que en un evento es justo lo que falla.
+ * Fuentes empaquetadas con la app (subconjunto latino, woff2): el kiosco no
+ * depende de internet para verse bien, que en un evento es justo lo que falla.
+ *   - Ultra (Apache 2.0): slab de cartel del oeste, primo del logo.
+ *   - IBM Plex Sans (OFL): la fuente de texto de ranchera.com.co.
  */
 @font-face {
-  font-family: "Montserrat";
-  src: url("./assets/navidad/fuentes/Montserrat-variable.ttf") format("truetype");
-  font-weight: 100 900;
+  font-family: "Ultra";
+  src: url("./assets/ranchera/fuentes/Ultra.woff2") format("woff2");
   font-display: swap;
 }
 @font-face {
-  font-family: "Playfair Display";
-  src: url("./assets/navidad/fuentes/PlayfairDisplay-variable.ttf") format("truetype");
-  font-weight: 400 900;
+  font-family: "IBM Plex Sans";
+  src: url("./assets/ranchera/fuentes/IBMPlexSans.woff2") format("woff2");
+  font-weight: 400 700;
   font-display: swap;
-}
-/* Itálica de verdad: la que inventa el navegador inclina la letra y la deforma. */
-@font-face {
-  font-family: "Playfair Display";
-  src: url("./assets/navidad/fuentes/PlayfairDisplay-Italic-variable.ttf") format("truetype");
-  font-weight: 400 900;
-  font-style: italic;
-  font-display: swap;
-}
-
-/*
- * Ángulo animable para las luces que recorren los bordes (mixin borde-luz).
- * Sin registrarlo, el navegador no sabe interpolarlo y la luz saltaría.
- */
-@property --nv-giro {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
 }
 
 :root {
-  font-family: "Montserrat", system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
+  /*
+   * Máscaras de "sello" para botones y tarjetas (mixin borde-aspero). Se
+   * declaran aquí y no en el mixin: un url() relativo escrito en un parcial de
+   * Sass se emite en el archivo que lo incluye y apuntaría a otra carpeta.
+   */
+  --rk-borde-ancho: url("./assets/ranchera/borde-ancho.svg");
+  --rk-borde-cuadro: url("./assets/ranchera/borde-cuadro.svg");
+
+  font-family: "IBM Plex Sans", system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
   line-height: 1.4;
   font-weight: 400;
 
   color-scheme: dark;
-  color: #fbf6ea;
-  background-color: #07090f;
+  color: #f4f4e8;
+  background-color: #1d0f03;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -64,21 +55,11 @@ body,
 
 body {
   margin: 0;
-  background: #07090f;
-  overflow: hidden;
-  /* Kiosco táctil: sin zoom por doble toque ni menús de selección. */
-  touch-action: manipulation;
-  -webkit-user-select: none;
-  user-select: none;
+  background: #1d0f03;
 }
 
 button {
   font-family: inherit;
-}
-
-input {
-  -webkit-user-select: text;
-  user-select: text;
 }
 
 @media (prefers-reduced-motion: reduce) {

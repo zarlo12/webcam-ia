@@ -1,0 +1,133 @@
+@use "../../styles/ranchera" as r;
+
+.rk-obturador {
+  --tam: clamp(7rem, 21vmin, 15rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.6vmin;
+}
+
+.rk-obturador__boton {
+  position: relative;
+  width: var(--tam);
+  height: var(--tam);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+/** Aro crema con filete café, como el contorno del logo. */
+.rk-obturador__aro {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #fffdf2, r.$crema 55%, r.$crema-2);
+  box-shadow:
+    0 0 0 0.45vmin r.$cafe,
+    0 1.4vmin 0 r.$rojo-oscuro,
+    0 2.2vmin 3.5vmin rgba(0, 0, 0, 0.55);
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease;
+}
+
+.rk-obturador__centro {
+  display: grid;
+  place-items: center;
+  width: 80%;
+  height: 80%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 28%, r.$rojo-vivo, r.$rojo 55%, #a80c13);
+  box-shadow:
+    inset 0 -0.8vmin 1.4vmin rgba(0, 0, 0, 0.28),
+    inset 0 0.6vmin 1vmin rgba(255, 255, 255, 0.25);
+  color: r.$crema;
+  transition: filter 0.2s ease;
+}
+
+.rk-obturador__icono {
+  width: 46%;
+  height: 46%;
+  filter: drop-shadow(0 0.3vmin 0 rgba(0, 0, 0, 0.25));
+}
+
+/* Al tocar, se hunde sobre su canto rojo. */
+.rk-obturador__boton:active:not(:disabled) .rk-obturador__aro {
+  transform: translateY(1.1vmin);
+  box-shadow:
+    0 0 0 0.45vmin r.$cafe,
+    0 0.3vmin 0 r.$rojo-oscuro,
+    0 0.8vmin 1.5vmin rgba(0, 0, 0, 0.55);
+}
+
+/* Sin cámara o contando: apagado, sin ondas. */
+.rk-obturador:not(.rk-obturador--listo) {
+  .rk-obturador__centro {
+    filter: grayscale(0.85) brightness(0.75);
+  }
+  .rk-obturador__onda {
+    display: none;
+  }
+}
+
+/** Ondas que salen del botón: "tócame". Dos, desfasadas. */
+.rk-obturador__onda {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 0.6vmin solid rgba(r.$ambar, 0.75);
+  animation: rk-onda 2.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+  pointer-events: none;
+
+  &--2 {
+    animation-delay: 1.1s;
+  }
+}
+
+@keyframes rk-onda {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+/* El botón entero late despacio para atraer a quien pasa. */
+.rk-obturador--listo .rk-obturador__aro {
+  animation: rk-late 2.2s ease-in-out infinite;
+}
+
+@keyframes rk-late {
+  0%,
+  100% {
+    scale: 1;
+  }
+  12% {
+    scale: 1.05;
+  }
+  24% {
+    scale: 1;
+  }
+}
+
+.rk-obturador__texto {
+  margin: 0;
+  color: r.$crema;
+  font-family: r.$fuente-titulo;
+  font-size: clamp(1rem, 3.2vmin, 2.2rem);
+  letter-spacing: 0.03em;
+  text-shadow: 0 0.12em 0 r.$rojo-oscuro;
+}

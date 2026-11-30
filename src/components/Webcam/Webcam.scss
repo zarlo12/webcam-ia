@@ -1,30 +1,14 @@
-@use "../../styles/navidad" as n;
-
 .webcam {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: #060608;
+  background: #0b0602;
 }
 
 .webcam__video {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* Sin espejo: la vista previa tiene que ser idéntica a la foto tomada.
-     Espejar solo aquí hacía que la imagen "saltara" al capturar. */
-}
-
-.webcam__error {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0;
-  padding: 0 8%;
-  color: #ff7d86;
-  font-size: clamp(0.8rem, 3vw, 1rem);
-  font-weight: 700;
-  text-align: center;
+  /* Sin espejo: la vista previa tiene que ser idéntica a la foto tomada. */
 }

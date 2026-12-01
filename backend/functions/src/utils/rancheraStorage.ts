@@ -32,8 +32,10 @@ export const nuevoId = () => {
  *
  * `ifGenerationMatch: 0` hace la creación atómica: si el id ya existiera, GCS
  * responde 412 en vez de pisar la foto de otra persona, y se prueba con otro.
+ * `extra` va a los metadatos del archivo (la prueba de la autorización viaja
+ * con la foto).
  */
-export const guardarFotoNueva = async (jpeg: Buffer): Promise<string> => {
+export const guardarFotoNueva = async (jpeg: Buffer, extra: Record<string, string> = {}): Promise<string> => {
   for (let intento = 0; intento < 5; intento++) {
     const id = nuevoId();
     try {
@@ -44,7 +46,7 @@ export const guardarFotoNueva = async (jpeg: Buffer): Promise<string> => {
           preconditionOpts: { ifGenerationMatch: 0 },
           metadata: {
             contentType: "image/jpeg",
-            metadata: { campaign: "ranchera-fotos", creadaEn: new Date().toISOString() },
+            metadata: { ...extra, campaign: "ranchera-fotos", creadaEn: new Date().toISOString() },
           },
         });
       return id;

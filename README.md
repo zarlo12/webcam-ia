@@ -26,6 +26,30 @@ cámara en vivo con el marco → 3·2·1 → revisión (repetir / me la llevo) �
 Sirve igual en tótem vertical que en pantalla horizontal: la interfaz se
 reacomoda sola.
 
+## Habeas Data (Ley 1581 de 2012)
+
+**Sin autorización no hay foto.** Bajo el botón de la foto va la casilla
+*"Acepto el tratamiento de mis datos personales"* y el enlace *Leer
+autorización*. Si tocan la foto sin marcarla, sale un aviso con la
+autorización completa y el QR de la política:
+
+- **Acepto · ¡a la foto!** → marca la casilla y arranca la cuenta.
+- **No acepto** → "¡Sin problema!": no se toma ni se guarda nada.
+
+La autorización es de cada grupo: se borra con *Nueva foto*, si la revisión
+se descarta sola o si pasan 90 s sin que nadie tome la foto.
+
+- Texto, responsable y canales: `src/config/habeasData.ts`. Sigue el cap. V
+  de la [Política de Tratamiento de Datos Personales del Grupo Nutresa](https://data.gruponutresa.com/prosperidad/politica_de_tratamiento_de_datos_personales.pdf)
+  (responsable: Industria de Alimentos Zenú S.A.S., NIT 811.035.741-2).
+  **Si cambias el texto, cambia `VERSION`.**
+- El servidor también la exige: sin `autorizacion` válida responde 403 y no
+  procesa la foto.
+- **Prueba de cada autorización:** la versión del texto y la hora en que
+  tocaron "Acepto" quedan en los metadatos del JPEG en Storage y en
+  `ranchera_fotos/<id>.autorizacion` en Firestore.
+- La página del celular enlaza la política y el correo para pedir el borrado.
+
 ## El marco
 
 El maestro es `referencias_05/MarcoFotosRanchera_cv2.png` (2500×1665, ventana
@@ -57,7 +81,7 @@ arriba; la vista en vivo lo deja claro.
 
 | Función | Qué hace |
 |---|---|
-| `rancheraSubirFoto` | POST multipart (campo `foto`) → pone el marco con sharp → Storage → `{ id }` |
+| `rancheraSubirFoto` | POST multipart (`foto` + `autorizacion` + `autorizadaEn`) → pone el marco con sharp → Storage → `{ id }` |
 | `rancheraFoto` | GET `/foto/<id>.jpg` (por Hosting) → el JPEG. `?descargar=1` lo entrega como adjunto |
 | `rancheraHealthCheck` | Estado |
 
@@ -65,13 +89,18 @@ arriba; la vista en vivo lo deja claro.
   el marco de Ranchera, así que el endpoint no sirve para alojar otra cosa.
 - Storage: `ranchera-fotos/fotos/<id>.jpg`, **privado**. Solo se llega por
   `rancheraFoto` con el id del QR (10 caracteres al azar, imposible de adivinar).
-- Firestore: `ranchera_fotos/<id>` con tamaño, medida y tiempo de proceso.
-  Sin datos personales. Si Firestore falla, la foto igual se entrega.
+- Firestore: `ranchera_fotos/<id>` con tamaño, medida, tiempo de proceso y
+  la prueba de la autorización. Sin nombre, correo ni teléfono. Si Firestore
+  falla, la foto igual se entrega (la autorización ya va en sus metadatos).
 
 El proyecto de Firebase (`imagen-ia-845a3`) es compartido con otras campañas
 en producción: por eso todo va prefijado y se despliega por nombre.
 
 ## Desplegar
+
+Si el cambio toca a la vez el kiosco y el servidor (como la autorización de
+datos), **sube primero el sitio y después las funciones**: el kiosco nuevo
+funciona con el servidor viejo, pero al revés no.
 
 ```bash
 # 1. Funciones (solo las de Ranchera)

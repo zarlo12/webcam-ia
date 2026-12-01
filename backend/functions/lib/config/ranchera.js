@@ -16,7 +16,7 @@
  * campañas en producción. Todo lo de esta va prefijado con "ranchera".
  */
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.esIdRanchera = exports.RANCHERA_ID = exports.RANCHERA_LADO_MINIMO = exports.RANCHERA_MAX_BYTES = exports.RANCHERA_CALIDAD_JPEG = exports.RANCHERA_VENTANA = exports.RANCHERA_LIENZO = exports.RANCHERA_MARCO = exports.RANCHERA_STORAGE = exports.RANCHERA_COLLECTION = void 0;
+exports.RANCHERA_AUTORIZACION = exports.esIdRanchera = exports.RANCHERA_ID = exports.RANCHERA_LADO_MINIMO = exports.RANCHERA_MAX_BYTES = exports.RANCHERA_CALIDAD_JPEG = exports.RANCHERA_VENTANA = exports.RANCHERA_LIENZO = exports.RANCHERA_MARCO = exports.RANCHERA_STORAGE = exports.RANCHERA_COLLECTION = void 0;
 /** Colección de Firestore: un documento por foto, con el id corto del QR. */
 exports.RANCHERA_COLLECTION = "ranchera_fotos";
 /** Carpeta de Storage. Los archivos NO son públicos: se sirven por rancheraFoto. */
@@ -50,4 +50,16 @@ exports.RANCHERA_ID = {
 };
 const esIdRanchera = (v) => typeof v === "string" && new RegExp(`^[${exports.RANCHERA_ID.alfabeto}]{${exports.RANCHERA_ID.largo}}$`).test(v);
 exports.esIdRanchera = esIdRanchera;
+/**
+ * Habeas Data (Ley 1581 de 2012). Sin autorización no se guarda la foto: el
+ * kiosco la pide antes de tomarla y manda la versión del texto que aceptó la
+ * persona (src/config/habeasData.ts, versionado en git). La versión y la hora
+ * quedan como prueba en el propio archivo de Storage y en Firestore, como pide
+ * la política del Grupo Nutresa ("conservarán pruebas de dichas autorizaciones").
+ */
+exports.RANCHERA_AUTORIZACION = {
+    responsable: "Industria de Alimentos Zenú S.A.S. · NIT 811.035.741-2",
+    politica: "https://data.gruponutresa.com/prosperidad/politica_de_tratamiento_de_datos_personales.pdf",
+    version: /^habeas-\d{4}-\d{2}-\d{2}$/,
+};
 //# sourceMappingURL=ranchera.js.map

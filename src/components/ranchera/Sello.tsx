@@ -3,7 +3,7 @@ import "./Sello.scss";
 import Icono, { type NombreIcono } from "./Icono";
 
 interface SelloProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variante?: "rojo" | "crema";
+  variante?: "rojo" | "crema" | "cafe";
   icono?: NombreIcono;
   /**
    * Si se da, la cara del botón se va vaciando en ese tiempo: avisa que la

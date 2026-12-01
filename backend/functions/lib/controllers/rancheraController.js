@@ -8,27 +8,43 @@ const rancheraStorage_1 = require("../utils/rancheraStorage");
 const rancheraFirestore_1 = require("../utils/rancheraFirestore");
 const multipart_1 = require("../utils/multipart");
 /**
- * Ranchera · Foto con marco.
- *
- * Endpoints con prefijo propio para no chocar con las otras campañas del mismo
- * proyecto de Firebase:
- *   - rancheraSubirFoto     POST  foto → marco → Storage → { id }
- *   - rancheraFoto          GET   /foto/<id>.jpg (por Hosting) → el JPEG
- *   - rancheraHealthCheck   GET   estado
+ * La foto viene en el campo "foto" de un multipart, con la autorización en los
+ * campos "autorizacion" y "autorizadaEn". Como cuerpo crudo image/*, la
+ * autorización va en las cabeceras X-Ranchera-Autorizacion y
+ * X-Ranchera-Autorizada-En.
  */
-/** La foto viene en el campo "foto" de un multipart, o como cuerpo crudo image/*. */
-const extraerFoto = async (req, cuerpo) => {
+const leerSubida = (req, cuerpo) => {
     const tipo = req.get("content-type") || "";
-    if (tipo.startsWith("image/"))
-        return cuerpo;
+    if (tipo.startsWith("image/")) {
+        return {
+            foto: cuerpo,
+            campos: {
+                autorizacion: req.get("x-ranchera-autorizacion") ?? "",
+                autorizadaEn: req.get("x-ranchera-autorizada-en") ?? "",
+            },
+        };
+    }
     if (tipo.includes("multipart/form-data")) {
         const boundary = (0, multipart_1.getBoundary)(tipo);
         if (!boundary)
-            return null;
-        const { files } = (0, multipart_1.parseMultipartData)(cuerpo, boundary);
-        return files.foto ?? null;
+            return { foto: null, campos: {} };
+        const { fields, files } = (0, multipart_1.parseMultipartData)(cuerpo, boundary);
+        return { foto: files.foto ?? null, campos: fields };
     }
-    return null;
+    return { foto: null, campos: {} };
+};
+/** La autorización de Habeas Data que mandó el kiosco, o null si no vino. */
+const leerAutorizacion = (campos) => {
+    const version = (campos.autorizacion || "").trim();
+    if (!ranchera_1.RANCHERA_AUTORIZACION.version.test(version))
+        return null;
+    const en = new Date(campos.autorizadaEn || "");
+    return {
+        version,
+        aceptadaEn: Number.isNaN(en.getTime()) ? null : en.toISOString(),
+        responsable: ranchera_1.RANCHERA_AUTORIZACION.responsable,
+        politica: ranchera_1.RANCHERA_AUTORIZACION.politica,
+    };
 };
 exports.rancheraSubirFoto = (0, https_1.onRequest)({ cors: true, timeoutSeconds: 60, memory: "1GiB", maxInstances: 10, region: "us-central1" }, async (req, res) => {
     const inicio = Date.now();
@@ -42,7 +58,16 @@ exports.rancheraSubirFoto = (0, https_1.onRequest)({ cors: true, timeoutSeconds:
             res.status(413).json({ success: false, error: "La foto pesa demasiado." });
             return;
         }
-        const captura = await extraerFoto(req, cuerpo);
+        const { foto: captura, campos } = leerSubida(req, cuerpo);
+        // Habeas Data: sin autorización la foto ni se procesa ni se guarda.
+        const autorizacion = leerAutorizacion(campos);
+        if (!autorizacion) {
+            res.status(403).json({
+                success: false,
+                error: "Sin la autorización de tratamiento de datos no podemos guardar la foto.",
+            });
+            return;
+        }
         if (!captura || captura.length === 0) {
             res.status(400).json({
                 success: false,
@@ -52,7 +77,10 @@ exports.rancheraSubirFoto = (0, https_1.onRequest)({ cors: true, timeoutSeconds:
         }
         const medida = await (0, rancheraComposer_1.validarFoto)(captura);
         const jpeg = await (0, rancheraComposer_1.ponerMarco)(captura);
-        const id = await (0, rancheraStorage_1.guardarFotoNueva)(jpeg);
+        const id = await (0, rancheraStorage_1.guardarFotoNueva)(jpeg, {
+            autorizacion: autorizacion.version,
+            autorizadaEn: autorizacion.aceptadaEn ?? "",
+        });
         const ms = Date.now() - inicio;
         await (0, rancheraFirestore_1.registrarFoto)(id, {
             ruta: (0, rancheraStorage_1.rutaFoto)(id),
@@ -62,8 +90,9 @@ exports.rancheraSubirFoto = (0, https_1.onRequest)({ cors: true, timeoutSeconds:
             capturaAncho: medida.width,
             capturaAlto: medida.height,
             ms,
+            autorizacion,
         });
-        console.log(`[RANCHERA] 📸 ${id}  ${medida.width}×${medida.height} → ${(jpeg.length / 1024).toFixed(0)} KB en ${ms} ms`);
+        console.log(`[RANCHERA] 📸 ${id}  ${medida.width}×${medida.height} → ${(jpeg.length / 1024).toFixed(0)} KB en ${ms} ms · ${autorizacion.version}`);
         res.status(200).json({ success: true, id });
     }
     catch (error) {
@@ -123,8 +152,9 @@ exports.rancheraHealthCheck = (0, https_1.onRequest)({ cors: true, maxInstances:
         service: "Ranchera · Foto con marco",
         message: "🤠 Servicio activo",
         timestamp: new Date().toISOString(),
-        version: "1.0.0",
+        version: "1.1.0",
         metodo: "marco fijo compuesto en el servidor (sin IA)",
+        habeasData: "obligatoria: sin autorización no se guarda la foto",
         lienzo: ranchera_1.RANCHERA_LIENZO,
         ventana: ranchera_1.RANCHERA_VENTANA,
         storage: ranchera_1.RANCHERA_STORAGE,

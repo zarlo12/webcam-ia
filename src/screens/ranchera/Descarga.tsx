@@ -4,6 +4,7 @@ import logo from "../../assets/ranchera/logo.webp";
 import Sello from "../../components/ranchera/Sello";
 import Icono from "../../components/ranchera/Icono";
 import { archivoFoto } from "../../config/ranchera";
+import { POLITICA_URL, RESPONSABLE } from "../../config/habeasData";
 
 type Estado =
   | { tipo: "cargando" }
@@ -131,6 +132,14 @@ const Descarga = ({ id }: { id: string | null }) => {
         <a href="https://ranchera.com.co" target="_blank" rel="noopener noreferrer">
           ranchera.com.co
         </a>
+        <p className="rd__datos">
+          Tu foto se trata según la{" "}
+          <a href={POLITICA_URL} target="_blank" rel="noopener noreferrer">
+            Política de Tratamiento de Datos Personales
+          </a>{" "}
+          de {RESPONSABLE.nombre} ¿Quieres que la borremos? Escribe a{" "}
+          <a href={`mailto:${RESPONSABLE.correo}`}>{RESPONSABLE.correo}</a>
+        </p>
       </footer>
     </div>
   );

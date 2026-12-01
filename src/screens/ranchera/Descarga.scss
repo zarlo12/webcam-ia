@@ -159,7 +159,7 @@
       calc(var(--feston) * 2) repeat-x,
     linear-gradient(#000 0 0) 0 var(--feston) / 100% 100% no-repeat;
 
-  a {
+  > a {
     padding: 8px 18px;
     border-radius: 999px;
     background: r.$cafe;
@@ -167,5 +167,24 @@
     font-weight: 700;
     letter-spacing: 0.04em;
     text-decoration: none;
+  }
+}
+
+/** Habeas Data, en letra chica pero legible: sobre una banda café para que no se pierda en los cuadros. */
+.rd__datos {
+  max-width: 44ch;
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(r.$cafe, 0.88);
+  color: rgba(r.$crema, 0.85);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: anywhere;
+
+  a {
+    color: r.$ambar;
+    font-weight: 600;
   }
 }

@@ -1,0 +1,344 @@
+@use "../../styles/ranchera" as r;
+
+/**
+ * El aviso de datos: la pantalla se apaga en penumbra cálida y entra una
+ * tarjeta de papel crema, con el mantel de cuadros arriba, una insignia roja
+ * con el escudo y la puntada del marco alrededor. Lo legal va en su propia
+ * nota, y el QR de la política al lado.
+ */
+.rk-aviso {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 3dvh 4vw;
+  color: r.$cafe;
+  font-family: r.$fuente-texto;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.rk-aviso__penumbra {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: radial-gradient(ellipse at 50% 40%, rgba(r.$cafe, 0.62), rgba(r.$noche, 0.9));
+  backdrop-filter: blur(6px);
+  cursor: default;
+  animation: rk-aviso-penumbra 0.35s ease-out both;
+}
+
+@keyframes rk-aviso-penumbra {
+  from {
+    opacity: 0;
+  }
+}
+
+.rk-aviso__tarjeta {
+  position: relative;
+  width: min(92vw, 104vmin);
+  max-height: 100%;
+  filter: drop-shadow(0 1.2vmin 0 #8c6a4b) drop-shadow(0 3vmin 4vmin rgba(0, 0, 0, 0.55));
+  animation: rk-aviso-entra 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+
+  &--rechazo {
+    width: min(86vw, 72vmin);
+  }
+}
+
+@keyframes rk-aviso-entra {
+  from {
+    opacity: 0;
+    transform: translateY(6vmin) rotate(-2.5deg) scale(0.92);
+  }
+}
+
+.rk-aviso__papel {
+  --insignia: clamp(4.5rem, 12vmin, 8.5rem);
+  --mantel: 3.4vmin;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.3vmin;
+  max-height: calc(94dvh - var(--insignia) / 2);
+  margin-top: calc(var(--insignia) / 2);
+  padding: calc(var(--insignia) * 0.62) 4.2vmin 4.2vmin;
+  border-radius: 2.4vmin;
+  background: linear-gradient(180deg, #fffdf2, r.$crema 40%, r.$crema-2);
+  text-align: center;
+
+  /* La puntada del marco, por dentro del borde. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--mantel) + 1vmin) 1.3vmin 1.3vmin;
+    border: 0.3vmin dashed rgba(r.$madera, 0.6);
+    border-radius: 1.6vmin;
+    pointer-events: none;
+  }
+}
+
+/** Franja de mantel con festón abajo, como el borde del marco. */
+.rk-aviso__mantel {
+  --f: 0.85vmin;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--mantel);
+  border-radius: 2.4vmin 2.4vmin 0 0;
+  @include r.mantel(1.7vmin);
+  -webkit-mask:
+    radial-gradient(var(--f) at 50% 50%, #000 96%, transparent) 0 100% / calc(var(--f) * 2) calc(var(--f) * 2)
+      repeat-x,
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--f)) no-repeat;
+  mask:
+    radial-gradient(var(--f) at 50% 50%, #000 96%, transparent) 0 100% / calc(var(--f) * 2) calc(var(--f) * 2)
+      repeat-x,
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--f)) no-repeat;
+}
+
+.rk-aviso__insignia {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: var(--insignia);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, r.$rojo-vivo, r.$rojo 60%, #a80c13);
+  box-shadow:
+    0 0 0 0.7vmin r.$crema,
+    0 0 0 1.1vmin r.$cafe,
+    0 1.4vmin 2.2vmin rgba(0, 0, 0, 0.35);
+  color: r.$crema;
+  translate: -50% -50%;
+  animation: rk-aviso-insignia 0.6s 0.15s cubic-bezier(0.2, 0.9, 0.3, 1.5) both;
+
+  .rk-icono {
+    width: 54%;
+    height: 54%;
+    stroke-width: 2;
+  }
+
+  &--corazon {
+    background: radial-gradient(circle at 50% 30%, #fffdf2, r.$crema 60%, r.$crema-2);
+    color: r.$rojo;
+
+    .rk-icono {
+      animation: rk-aviso-late 1.6s 0.6s ease-in-out infinite;
+    }
+  }
+}
+
+@keyframes rk-aviso-insignia {
+  from {
+    scale: 0;
+    rotate: -35deg;
+  }
+}
+
+@keyframes rk-aviso-late {
+  0%,
+  60%,
+  100% {
+    scale: 1;
+  }
+  15% {
+    scale: 1.18;
+  }
+  30% {
+    scale: 1;
+  }
+  45% {
+    scale: 1.1;
+  }
+}
+
+/* ------------------------------------------------------------------ textos */
+
+.rk-aviso__kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  margin: 0;
+  color: r.$rojo;
+  font-size: clamp(0.75rem, 1.9vmin, 1.25rem);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+
+  .rk-icono {
+    width: 1em;
+    height: 1em;
+    color: r.$madera;
+  }
+}
+
+.rk-aviso__titulo {
+  margin: 0;
+  color: r.$rojo;
+  font-family: r.$fuente-titulo;
+  font-size: clamp(1.8rem, 6.2vmin, 4.6rem);
+  font-weight: 400;
+  line-height: 1.04;
+  text-shadow: 0.05em 0.06em 0 rgba(r.$cafe, 0.2);
+}
+
+.rk-aviso__lead {
+  max-width: 40ch;
+  margin: 0;
+  font-size: clamp(1rem, 2.5vmin, 1.7rem);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.rk-aviso__nota {
+  max-width: 34ch;
+  margin: 0;
+  color: rgba(r.$cafe, 0.72);
+  font-size: clamp(0.9rem, 2.1vmin, 1.4rem);
+  line-height: 1.35;
+}
+
+/* ------------------------------------------------------- autorización + QR */
+
+/* Flex y no grid: así, si la pantalla es baja, la nota legal se encoge y se desplaza en vez de empujar los botones fuera. */
+.rk-aviso__cuerpo {
+  flex: 0 1 auto;
+  display: flex;
+  align-items: stretch;
+  gap: 3vmin;
+  width: 100%;
+  min-height: 0;
+  margin-top: 1vmin;
+  text-align: left;
+}
+
+/** La autorización, como una nota aparte; si no cabe, se desplaza. */
+.rk-aviso__legal {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-height: 46dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2vmin 2.4vmin 1.2vmin;
+  border: 1px solid rgba(r.$madera, 0.45);
+  border-radius: 1.4vmin;
+  background: #fffdf5;
+  box-shadow: inset 0 0.3vmin 0.8vmin rgba(r.$cafe, 0.06);
+  color: r.$cafe-2;
+  font-size: clamp(0.8rem, 1.9vmin, 1.28rem);
+  line-height: 1.42;
+
+  h3 {
+    margin: 0 0 0.75em;
+    color: r.$rojo-oscuro;
+    font-size: 0.8em;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  p {
+    margin: 0 0 0.7em;
+  }
+
+  strong {
+    color: r.$cafe;
+    font-weight: 700;
+  }
+}
+
+.rk-aviso__politica {
+  flex: none;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2vmin;
+  width: clamp(7rem, 21vmin, 13.5rem);
+  margin: 0;
+}
+
+.rk-aviso__qr {
+  width: 100%;
+  padding: 1vmin;
+  border-radius: 1.4vmin;
+  background: #fffdf5;
+  box-shadow:
+    0 0 0 0.35vmin r.$cafe,
+    0 0.8vmin 0 #8c6a4b;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+.rk-aviso__politica figcaption {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4em;
+  color: r.$cafe-2;
+  font-size: clamp(0.75rem, 1.75vmin, 1.15rem);
+  font-weight: 600;
+  line-height: 1.25;
+
+  .rk-icono {
+    flex: none;
+    width: 1.25em;
+    height: 1.25em;
+    color: r.$rojo;
+  }
+}
+
+/* ----------------------------------------------------------------- botones */
+
+/* Si no caben en una fila, el principal ("Acepto") sube y "No acepto" queda debajo. */
+.rk-aviso__botones {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: center;
+  gap: 2.4vmin 3.4vmin;
+  margin-top: 2vmin;
+}
+
+.rk-aviso__rechazo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.6vmin;
+
+  .rk-sello {
+    margin-top: 1.6vmin;
+  }
+}
+
+/* -------------------------------------------------------------- horizontal */
+
+/* Pantalla apaisada: poca altura y mucho ancho. Tarjeta más ancha para que
+   la autorización entera quepa sin desplazarse, y la insignia más chica. */
+@media (orientation: landscape) {
+  .rk-aviso__tarjeta {
+    width: min(92vw, 132vmin);
+
+    &--rechazo {
+      width: min(86vw, 80vmin);
+    }
+  }
+
+  .rk-aviso__papel {
+    --insignia: clamp(4rem, 10.5vmin, 7.5rem);
+  }
+
+  .rk-aviso__lead {
+    max-width: 62ch;
+  }
+}

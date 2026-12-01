@@ -57,3 +57,16 @@ export const RANCHERA_ID = {
 
 export const esIdRanchera = (v: unknown): v is string =>
   typeof v === "string" && new RegExp(`^[${RANCHERA_ID.alfabeto}]{${RANCHERA_ID.largo}}$`).test(v);
+
+/**
+ * Habeas Data (Ley 1581 de 2012). Sin autorización no se guarda la foto: el
+ * kiosco la pide antes de tomarla y manda la versión del texto que aceptó la
+ * persona (src/config/habeasData.ts, versionado en git). La versión y la hora
+ * quedan como prueba en el propio archivo de Storage y en Firestore, como pide
+ * la política del Grupo Nutresa ("conservarán pruebas de dichas autorizaciones").
+ */
+export const RANCHERA_AUTORIZACION = {
+  responsable: "Industria de Alimentos Zenú S.A.S. · NIT 811.035.741-2",
+  politica: "https://data.gruponutresa.com/prosperidad/politica_de_tratamiento_de_datos_personales.pdf",
+  version: /^habeas-\d{4}-\d{2}-\d{2}$/,
+} as const;

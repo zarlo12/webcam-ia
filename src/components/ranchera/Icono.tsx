@@ -46,11 +46,18 @@ const TRAZOS = {
     </>
   ),
   pantallaCompleta: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
+  escudo: (
+    <>
+      <path d="M12 3l7 2.8v5.5c0 4.3-2.9 7.9-7 9.7-4.1-1.8-7-5.4-7-9.7V5.8z" />
+      <path d="M8.8 12.1l2.2 2.2 4.3-4.5" />
+    </>
+  ),
 } as const;
 
 /** Rellenos (no trazos): estrella y herradura, los adornos del sitio de Ranchera. */
 const RELLENOS = {
   estrella: <path d="M12 2.8l2.7 5.9 6.4.7-4.8 4.3 1.4 6.3L12 16.8 6.3 20l1.4-6.3-4.8-4.3 6.4-.7z" />,
+  corazon: <path d="M12 20.6s-8-4.8-8-10.6A4.4 4.4 0 0 1 12 7.4 4.4 4.4 0 0 1 20 10c0 5.8-8 10.6-8 10.6z" />,
   herradura: (
     <path
       fillRule="evenodd"

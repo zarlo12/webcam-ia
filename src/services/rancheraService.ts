@@ -16,9 +16,18 @@ export interface SubidaRespuesta {
   error?: string;
 }
 
-export const subirFoto = async (foto: Blob): Promise<SubidaRespuesta> => {
+/** La autorización de Habeas Data que acompaña a la foto. Sin ella el servidor la rechaza. */
+export interface Autorizacion {
+  version: string;
+  /** Cuándo tocaron "Acepto" (ISO). */
+  en: string;
+}
+
+export const subirFoto = async (foto: Blob, autorizacion: Autorizacion): Promise<SubidaRespuesta> => {
   try {
     const datos = new FormData();
+    datos.append("autorizacion", autorizacion.version);
+    datos.append("autorizadaEn", autorizacion.en);
     datos.append("foto", foto, "foto.jpg");
     const { data } = await axios.post<SubidaRespuesta>(`${URL_FUNCIONES}/rancheraSubirFoto`, datos, {
       timeout: 45_000,

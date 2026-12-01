@@ -39,6 +39,18 @@ export const ESPERA_REVISION_MS = 45_000;
 /** Tiempo que el QR queda en pantalla antes de volver solo a la cámara. */
 export const ESPERA_QR_MS = 60_000;
 
+/**
+ * La autorización de datos es de quien la dio: si en este tiempo nadie toma la
+ * foto, se borra para que el siguiente grupo no llegue con la casilla marcada.
+ */
+export const ESPERA_AUTORIZACION_MS = 90_000;
+
+/** El aviso de datos se cierra solo si nadie lo atiende. */
+export const ESPERA_AVISO_MS = 60_000;
+
+/** El "¡Sin problema!" tras no aceptar dura esto en pantalla. */
+export const ESPERA_RECHAZO_MS = 9_000;
+
 /** Pitidos de la cuenta y sonido de obturador. */
 export const SONIDO = true;
 

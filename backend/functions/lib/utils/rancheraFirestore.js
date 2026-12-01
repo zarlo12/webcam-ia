@@ -42,11 +42,13 @@ if (!admin.apps.length) {
 /**
  * Registra la foto en Firestore, con el id del QR como id del documento.
  *
- * No hay datos personales: la activación no tiene registro. Sirve para contar
- * fotos por hora y encontrar una si alguien la reclama.
+ * Sin nombre, correo ni teléfono: la activación no tiene registro. Guarda la
+ * prueba de la autorización, y sirve para contar fotos por hora y encontrar
+ * una si alguien pide que se borre.
  *
- * Nunca lanza: la foto ya está guardada y el QR funciona sin este registro,
- * así que una caída de Firestore no debe dejar a nadie sin su foto.
+ * Nunca lanza: la foto ya está guardada (con la autorización en sus
+ * metadatos) y el QR funciona sin este registro, así que una caída de
+ * Firestore no debe dejar a nadie sin su foto.
  */
 const registrarFoto = async (id, datos) => {
     try {

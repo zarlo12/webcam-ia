@@ -26,6 +26,13 @@
     --tinta: #{r.$cafe};
   }
 
+  /* Para ir sobre papel crema (el aviso de datos), donde el crema se perdería. */
+  &--cafe {
+    --canto: #{r.$noche};
+    --cara: linear-gradient(180deg, #5a4030 0%, #{r.$cafe-2} 50%, #{r.$cafe} 100%);
+    --tinta: #{r.$crema};
+  }
+
   &:active:not(:disabled) {
     filter: drop-shadow(0 0.08em 0 var(--canto)) drop-shadow(0 0.3em 0.5em rgba(0, 0, 0, 0.45));
 
@@ -89,4 +96,9 @@
   to {
     transform: scaleX(0);
   }
+}
+
+/* Sobre café, la franja que se vacía tiene que ser clara para verse. */
+.rk-sello--cafe .rk-sello__vaciado {
+  background: rgba(255, 255, 255, 0.13);
 }

@@ -7,11 +7,19 @@ import Sello from "../../components/ranchera/Sello";
 import TarjetaQr, { type Subida } from "../../components/ranchera/TarjetaQr";
 import Celebracion from "../../components/ranchera/Celebracion";
 import Icono from "../../components/ranchera/Icono";
+import Consentimiento from "../../components/ranchera/Consentimiento";
+import AvisoDatos, { type ModoAviso } from "../../components/ranchera/AvisoDatos";
 import type { EstadoCamara, WebcamHandle } from "../../components/Webcam/Webcam";
 import { despertar, listo, obturador, pitido } from "../../components/ranchera/sonido";
-import { subirFoto } from "../../services/rancheraService";
+import { type Autorizacion, subirFoto } from "../../services/rancheraService";
 import useFullscreen from "../../hooks/useFullscreen";
-import { CUENTA_SEGUNDOS, ESPERA_QR_MS, ESPERA_REVISION_MS } from "../../config/ranchera";
+import {
+  CUENTA_SEGUNDOS,
+  ESPERA_AUTORIZACION_MS,
+  ESPERA_QR_MS,
+  ESPERA_REVISION_MS,
+} from "../../config/ranchera";
+import { VERSION } from "../../config/habeasData";
 
 /**
  * Ranchera · Foto con marco — el kiosco.
@@ -24,6 +32,11 @@ import { CUENTA_SEGUNDOS, ESPERA_QR_MS, ESPERA_REVISION_MS } from "../../config/
  * Una sola pantalla que se reacomoda: la foto con su marco está siempre ahí
  * —en vivo, congelada o pegada junto al QR— y alrededor cambian el titular y
  * los botones. Sin registro y sin pasos de más: tocar, posar, llevársela.
+ *
+ * Habeas Data: sin la casilla de autorización marcada no hay foto. Si tocan el
+ * botón sin marcarla, sale el aviso con la autorización completa; aceptar ahí
+ * mismo arranca la cuenta. La autorización es de cada grupo: se borra al
+ * terminar, al descartar la foto o si nadie la usa en un rato.
  */
 
 type Fase = "camara" | "cuenta" | "revision" | "qr";
@@ -54,6 +67,10 @@ const Kiosko = () => {
   const [destello, setDestello] = useState(false);
   const [captura, setCaptura] = useState<Captura | null>(null);
   const [subida, setSubida] = useState<Subida | null>(null);
+  const [autorizacion, setAutorizacion] = useState<Autorizacion | null>(null);
+  const [aviso, setAviso] = useState<ModoAviso | null>(null);
+  /** Veces que cerraron el aviso sin aceptar: la casilla se sacude para mostrarse. */
+  const [llamado, setLlamado] = useState(0);
   /** Cada subida lleva un turno: si el visitante sigue de largo, su respuesta se ignora. */
   const turno = useRef(0);
   const { isFullscreen, toggleFullscreen } = useFullscreen();
@@ -63,12 +80,42 @@ const Kiosko = () => {
     if (captura) URL.revokeObjectURL(captura.url);
   }, [captura]);
 
-  const tomarFoto = () => {
-    if (camara !== "lista" || fase !== "camara") return;
+  const autorizar = (si: boolean) =>
+    setAutorizacion(si ? { version: VERSION, en: new Date().toISOString() } : null);
+
+  const arrancarCuenta = () => {
     despertar(); // el audio solo arranca dentro de un toque
     setFase("cuenta");
     setCuenta(CUENTA_SEGUNDOS);
   };
+
+  const tomarFoto = () => {
+    if (camara !== "lista" || fase !== "camara") return;
+    if (!autorizacion) {
+      setAviso("falta");
+      return;
+    }
+    arrancarCuenta();
+  };
+
+  const aceptarAviso = () => {
+    autorizar(true);
+    setAviso(null);
+    if (aviso === "falta" && camara === "lista" && fase === "camara") arrancarCuenta();
+  };
+
+  // useCallback: el aviso lo usa en sus temporizadores.
+  const cerrarAviso = useCallback(() => {
+    setAviso(null);
+    setLlamado((n) => n + 1);
+  }, []);
+
+  // Una casilla marcada y nadie posando: se desmarca para el siguiente grupo.
+  useEffect(() => {
+    if (!autorizacion || fase !== "camara" || aviso) return;
+    const id = window.setTimeout(() => setAutorizacion(null), ESPERA_AUTORIZACION_MS);
+    return () => window.clearTimeout(id);
+  }, [autorizacion, fase, aviso]);
 
   // Cuenta regresiva: un número por segundo; en cero, la foto.
   useEffect(() => {
@@ -109,15 +156,16 @@ const Kiosko = () => {
     return () => window.clearTimeout(id);
   }, [destello]);
 
-  const repetir = useCallback(() => {
+  /** "Repetir": el mismo grupo vuelve a posar, con su autorización. */
+  const repetir = () => {
     setCaptura(null);
     setFase("camara");
-  }, []);
+  };
 
-  const subir = useCallback(async (blob: Blob) => {
+  const subir = useCallback(async (blob: Blob, permiso: Autorizacion) => {
     const mio = ++turno.current;
     setSubida({ estado: "subiendo" });
-    const respuesta = await subirFoto(blob);
+    const respuesta = await subirFoto(blob, permiso);
     if (mio !== turno.current) return;
 
     if (respuesta.success && respuesta.id) {
@@ -129,24 +177,26 @@ const Kiosko = () => {
   }, []);
 
   const llevarmela = () => {
-    if (!captura) return;
+    if (!captura || !autorizacion) return;
     setFase("qr");
-    void subir(captura.blob);
+    void subir(captura.blob, autorizacion);
   };
 
+  /** Fin del turno de este grupo: nada suyo queda en pantalla, ni su autorización. */
   const nuevaFoto = useCallback(() => {
     turno.current++;
     setSubida(null);
     setCaptura(null);
+    setAutorizacion(null);
     setFase("camara");
   }, []);
 
   // Si nadie decide en la revisión, se descarta: el kiosco no se queda trabado.
   useEffect(() => {
     if (fase !== "revision") return;
-    const id = window.setTimeout(repetir, ESPERA_REVISION_MS);
+    const id = window.setTimeout(nuevaFoto, ESPERA_REVISION_MS);
     return () => window.clearTimeout(id);
-  }, [fase, repetir]);
+  }, [fase, nuevaFoto]);
 
   // El QR queda un minuto y la pantalla vuelve sola a la cámara.
   const esperandoQr = fase === "qr" && subida !== null && subida.estado !== "subiendo";
@@ -189,7 +239,16 @@ const Kiosko = () => {
 
       <section className="rk__acciones" key={`acciones-${fase === "cuenta" ? "camara" : fase}`}>
         {(fase === "camara" || fase === "cuenta") && (
-          <Obturador camara={camara} contando={fase === "cuenta"} onDisparar={tomarFoto} />
+          <div className="rk__disparo">
+            <Obturador camara={camara} contando={fase === "cuenta"} onDisparar={tomarFoto} />
+            <Consentimiento
+              aceptado={autorizacion !== null}
+              bloqueado={fase === "cuenta"}
+              llamado={llamado}
+              onCambiar={autorizar}
+              onLeer={() => setAviso("leer")}
+            />
+          </div>
         )}
 
         {fase === "revision" && (
@@ -205,7 +264,10 @@ const Kiosko = () => {
 
         {fase === "qr" && subida && (
           <div className="rk__entrega">
-            <TarjetaQr subida={subida} onReintentar={() => captura && void subir(captura.blob)} />
+            <TarjetaQr
+              subida={subida}
+              onReintentar={() => captura && autorizacion && void subir(captura.blob, autorizacion)}
+            />
             <ol className="rk__pasos">
               {PASOS.map((p, i) => (
                 <li key={p.texto} style={{ animationDelay: `${0.35 + i * 0.12}s` }}>
@@ -228,6 +290,15 @@ const Kiosko = () => {
           </div>
         )}
       </section>
+
+      {aviso && (
+        <AvisoDatos
+          modo={aviso}
+          aceptado={autorizacion !== null}
+          onAceptar={aceptarAviso}
+          onCerrar={cerrarAviso}
+        />
+      )}
 
       {destello && <span className="rk__destello" aria-hidden="true" />}
       {subida?.estado === "lista" && <Celebracion key={subida.id} />}

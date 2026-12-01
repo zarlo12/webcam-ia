@@ -8,27 +8,35 @@ export interface WebcamHandle {
 
 export type EstadoCamara = "cargando" | "lista" | "error";
 
+/** "user": la frontal (selfie). "environment": la trasera de tablets y celulares. */
+export type LadoCamara = "user" | "environment";
+
 interface WebcamProps {
   /** Lado mayor de la captura. Nunca se agranda por encima de lo que da la cámara. */
   ladoMayor?: number;
+  lado?: LadoCamara;
   onEstado?: (estado: EstadoCamara) => void;
+  /** Cuántas cámaras tiene el equipo (se sabe tras el permiso). */
+  onCamaras?: (cuantas: number) => void;
 }
 
 /**
  * Se piden resoluciones de mayor a menor: algunas webcams de Windows rechazan
  * `facingMode` y otras no llegan a 1080p, y sin esta escalera la cámara
- * simplemente no arranca.
+ * simplemente no arranca. El primer intento exige el lado pedido (algunos
+ * Android ignoran el `facingMode` "ideal" y abren siempre la frontal).
  */
-const INTENTOS: MediaStreamConstraints[] = [
-  { video: { width: { ideal: 1920 }, height: { ideal: 1080 }, facingMode: "user" } },
+const intentos = (lado: LadoCamara): MediaStreamConstraints[] => [
+  { video: { width: { ideal: 1920 }, height: { ideal: 1080 }, facingMode: { exact: lado } } },
+  { video: { width: { ideal: 1920 }, height: { ideal: 1080 }, facingMode: lado } },
   { video: { width: { ideal: 1280 }, height: { ideal: 720 } } },
   { video: true },
 ];
 
-const abrirCamara = async (): Promise<MediaStream> => {
+const abrirCamara = async (lado: LadoCamara): Promise<MediaStream> => {
   let ultimoError: unknown;
 
-  for (const constraints of INTENTOS) {
+  for (const constraints of intentos(lado)) {
     try {
       return await navigator.mediaDevices.getUserMedia(constraints);
     } catch (error) {
@@ -50,23 +58,32 @@ const abrirCamara = async (): Promise<MediaStream> => {
  * volteada respecto a lo que se acababa de ver, y se lee como un error. Además
  * cualquier texto de la ropa saldría al revés en la imagen final.
  */
-const Webcam = forwardRef<WebcamHandle, WebcamProps>(({ ladoMayor = 1600, onEstado }, ref) => {
+const Webcam = forwardRef<WebcamHandle, WebcamProps>(({ ladoMayor = 1600, lado = "user", onEstado, onCamaras }, ref) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const onEstadoRef = useRef(onEstado);
   onEstadoRef.current = onEstado;
+  const onCamarasRef = useRef(onCamaras);
+  onCamarasRef.current = onCamaras;
 
+  // Al cambiar de lado, la limpieza apaga la cámara anterior antes de abrir la
+  // otra: iOS no deja tener dos abiertas a la vez.
   useEffect(() => {
     let stream: MediaStream | null = null;
     let cancelado = false;
     onEstadoRef.current?.("cargando");
 
-    abrirCamara()
+    abrirCamara(lado)
       .then((s) => {
         if (cancelado) {
           s.getTracks().forEach((t) => t.stop());
           return;
         }
         stream = s;
+        // Con el permiso ya dado, el navegador dice cuántas cámaras hay.
+        navigator.mediaDevices
+          .enumerateDevices()
+          .then((d) => !cancelado && onCamarasRef.current?.(d.filter((x) => x.kind === "videoinput").length))
+          .catch(() => {});
         const video = videoRef.current;
         if (!video) return;
         video.srcObject = s;
@@ -83,7 +100,7 @@ const Webcam = forwardRef<WebcamHandle, WebcamProps>(({ ladoMayor = 1600, onEsta
       cancelado = true;
       stream?.getTracks().forEach((t) => t.stop());
     };
-  }, []);
+  }, [lado]);
 
   useImperativeHandle(ref, () => ({
     capture: async () => {

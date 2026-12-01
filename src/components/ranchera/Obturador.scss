@@ -8,6 +8,59 @@
   gap: 1.6vmin;
 }
 
+/* El obturador queda centrado; el de girar cuelga a su derecha sin moverlo. */
+.rk-obturador__fila {
+  position: relative;
+}
+
+.rk-obturador__girar {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 4.5vmin);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8vmin;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: r.$crema;
+  font: inherit;
+  font-size: clamp(0.75rem, 1.9vmin, 1.2rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  translate: 0 -50%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+}
+
+.rk-obturador__girar-circulo {
+  display: grid;
+  place-items: center;
+  width: clamp(3.2rem, 9vmin, 6rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(r.$noche, 0.6);
+  box-shadow:
+    inset 0 0 0 0.35vmin rgba(r.$crema, 0.75),
+    0 0.6vmin 1.4vmin rgba(0, 0, 0, 0.4);
+  transition: transform 0.12s ease;
+
+  .rk-icono {
+    width: 56%;
+    height: 56%;
+  }
+}
+
+.rk-obturador__girar:active:not(:disabled) .rk-obturador__girar-circulo {
+  transform: scale(0.92) rotate(-30deg);
+}
+
 .rk-obturador__boton {
   position: relative;
   width: var(--tam);

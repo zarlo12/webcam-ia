@@ -9,7 +9,7 @@ import Celebracion from "../../components/ranchera/Celebracion";
 import Icono from "../../components/ranchera/Icono";
 import Consentimiento from "../../components/ranchera/Consentimiento";
 import AvisoDatos, { type ModoAviso } from "../../components/ranchera/AvisoDatos";
-import type { EstadoCamara, WebcamHandle } from "../../components/Webcam/Webcam";
+import type { EstadoCamara, LadoCamara, WebcamHandle } from "../../components/Webcam/Webcam";
 import { despertar, listo, obturador, pitido } from "../../components/ranchera/sonido";
 import { type Autorizacion, subirFoto } from "../../services/rancheraService";
 import useFullscreen from "../../hooks/useFullscreen";
@@ -59,9 +59,31 @@ const PASOS = [
   { icono: "guardar", texto: "Toca el enlace y guarda tu foto" },
 ] as const;
 
+/** La cámara elegida se recuerda en el equipo: el tablet arranca siempre con la que dejó el operador. */
+const CLAVE_LADO = "ranchera.camara";
+const ladoGuardado = (): LadoCamara => {
+  try {
+    return localStorage.getItem(CLAVE_LADO) === "environment" ? "environment" : "user";
+  } catch {
+    return "user";
+  }
+};
+
 const Kiosko = () => {
   const webcamRef = useRef<WebcamHandle>(null);
   const [camara, setCamara] = useState<EstadoCamara>("cargando");
+  const [lado, setLado] = useState<LadoCamara>(ladoGuardado);
+  const [camaras, setCamaras] = useState(1);
+
+  const girarCamara = () => {
+    const otro: LadoCamara = lado === "user" ? "environment" : "user";
+    setLado(otro);
+    try {
+      localStorage.setItem(CLAVE_LADO, otro);
+    } catch {
+      /* sin almacenamiento: solo dura esta sesión */
+    }
+  };
   const [fase, setFase] = useState<Fase>("camara");
   const [cuenta, setCuenta] = useState<number | null>(null);
   const [destello, setDestello] = useState(false);
@@ -231,6 +253,8 @@ const Kiosko = () => {
           webcamRef={webcamRef}
           camara={camara}
           onCamara={setCamara}
+          lado={lado}
+          onCamaras={setCamaras}
           captura={captura?.url}
           cuenta={cuenta}
           className="rk__foto"
@@ -240,7 +264,12 @@ const Kiosko = () => {
       <section className="rk__acciones" key={`acciones-${fase === "cuenta" ? "camara" : fase}`}>
         {(fase === "camara" || fase === "cuenta") && (
           <div className="rk__disparo">
-            <Obturador camara={camara} contando={fase === "cuenta"} onDisparar={tomarFoto} />
+            <Obturador
+              camara={camara}
+              contando={fase === "cuenta"}
+              onDisparar={tomarFoto}
+              girar={camaras > 1 ? { trasera: lado === "environment", onGirar: girarCamara } : undefined}
+            />
             <Consentimiento
               aceptado={autorizacion !== null}
               bloqueado={fase === "cuenta"}

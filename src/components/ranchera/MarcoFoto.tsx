@@ -1,13 +1,15 @@
 import { useState, type Ref } from "react";
 import "./MarcoFoto.scss";
 import marco from "../../assets/ranchera/marco.webp";
-import Webcam, { type EstadoCamara, type WebcamHandle } from "../Webcam/Webcam";
+import Webcam, { type EstadoCamara, type LadoCamara, type WebcamHandle } from "../Webcam/Webcam";
 import { LADO_MAYOR_CAPTURA, VENTANA_CSS } from "../../config/ranchera";
 
 interface MarcoFotoProps {
   webcamRef: Ref<WebcamHandle>;
   camara: EstadoCamara;
   onCamara: (estado: EstadoCamara) => void;
+  lado: LadoCamara;
+  onCamaras: (cuantas: number) => void;
   /** URL de la foto ya tomada: tapa el video en la revisión y en el QR. */
   captura?: string;
   /** Número de la cuenta regresiva en pantalla. */
@@ -23,14 +25,21 @@ interface MarcoFotoProps {
  * descarga. La cámara no se apaga al revisar ni al mostrar el QR, para que
  * "repetir" y "nueva foto" sean instantáneos.
  */
-const MarcoFoto = ({ webcamRef, camara, onCamara, captura, cuenta, className }: MarcoFotoProps) => {
+const MarcoFoto = ({ webcamRef, camara, onCamara, lado, onCamaras, captura, cuenta, className }: MarcoFotoProps) => {
   // Cambiar la key vuelve a montar la cámara: es el "reintentar".
   const [intento, setIntento] = useState(0);
 
   return (
     <div className={`rk-foto${className ? ` ${className}` : ""}`}>
       <div className="rk-foto__ventana" style={VENTANA_CSS}>
-        <Webcam key={intento} ref={webcamRef} ladoMayor={LADO_MAYOR_CAPTURA} onEstado={onCamara} />
+        <Webcam
+          key={intento}
+          ref={webcamRef}
+          ladoMayor={LADO_MAYOR_CAPTURA}
+          lado={lado}
+          onEstado={onCamara}
+          onCamaras={onCamaras}
+        />
 
         {captura && <img key={captura} src={captura} alt="Tu foto" className="rk-foto__captura" />}
 
